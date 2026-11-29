@@ -103,7 +103,8 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
   - **Kalendár upcba.sk** (plugin All-in-One Event Calendar): iCal z odkazu „Odoberať → Pridať do iného kalendára“ nemá CORS (prehliadač ho čítať nesmie) a nie je vo WordPress REST API.
     Preto ho **GitHub Action `.github/workflows/kalendar.yml`** každé 3 hodiny (aj ručne: Actions → „Kalendár UPeCe“ → Run workflow) stiahne obyčajným `curl` (Cloudflare ho pustí),
     `tools/kalendar.js` ho prerobí na `data/upece-kalendar.json` (udalosti s pravidlami opakovania, nie rozpísané dni → súbor sa mení iba so zmenou kalendára; staršie než týždeň vynechá)
-    a ak sa zmenil, commitne ho (autor `github-actions[bot]`) a vyžiada nasadenie webu (commit z Action ho sám nespustí).
+    a ak sa zmenil, commitne ho (autor `github-actions[bot]`) a vyžiada nasadenie webu `gh api … pages/builds` – **zistené 27.–28. 11.: zbytočné**, push z Action nasadenie spustí sám (pri každom commite boli 2 buildy naraz); riadok sa dá zmazať, ak Lonzi povie.
+    Pozor: Action commituje do `main` → pred prácou `git pull`.
     Web (`upece.js` `calendarDays`, `occurrences`) rozpíše opakovania (týždenne, každý 2. týždeň, denne, mesačne, ročne; vynechané dni `x`, dni navyše `a` = RDATE) na 2 týždne.
     **Presunutý výskyt série** (rovnaké UID + RECURRENCE-ID) rieši `tools/kalendar.js` (`applyChanges`): pôvodný deň pridá do `x` série, nový termín je samostatná udalosť (chýbajúci názov/miesto zo série);
     zrušené (`STATUS:CANCELLED`, výskyt aj celá udalosť) sa do JSON nedostanú. Cieľ (Lonzi 26. 11.): na webe iba skutočné omše podľa kalendára.
@@ -112,7 +113,7 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
     jednorazové akcie (bez opakovania) zvýraznené. Bez JSON (chyba) je program iba z oznamov. GitHub vypne plánované Actions po 60 dňoch bez commitu v repozitári → potom zapnúť v Actions.
     **Stav 26. 11.:** s predvoleným User-Agentom `curl` vracal Cloudflare na upcba.sk serverom GitHubu 403; kolega z web tímu upcba.sk ponúkol výnimku podľa hlavičky/User-Agenta,
     Action sa predstaví User-Agentom **`Fulka/0.1`** (dohodnutý s kolegom z web tímu, podľa neho je výnimka vo WAF; verejný, je v repozitári) → `schedule` je zapnutý.
-    Pozor: ručné spustenia prešli, ale **plánované (`schedule`) GitHub do 20:28 26. 11. ani raz nespustil** → workflow vypnutý a zapnutý (`gh workflow disable/enable kalendar.yml`). Overiť: `gh run list --workflow=kalendar.yml --event schedule`.
+    Plánované spúšťanie beží od resetu 26. 11. (disable/enable), ale **nepravidelne: ~2–3× denne namiesto 8×**, s oneskorením 15 min až hodiny (GitHub `schedule` je „best effort“, pri záťaži odkladá a vynecháva). Lonzimu to stačí. Overiť: `gh run list --workflow=kalendar.yml --event schedule`.
     Voliteľne tajná hlavička `X-FULka-Token` z GitHub Secret `UPECE_KALENDAR_TOKEN` (posiela sa iba keď je nastavený) – keby web tím chcel výnimku, ktorá sa nedá napodobniť.
     Pri chybe log vypíše `cf-ray` a `cf-mitigated` (podľa nich web tím nájde požiadavku v Cloudflare → Security → Events). Nič iné neobchádzať.
     Alternatíva bez Action: **CORS hlavička** `Access-Control-Allow-Origin: https://ful.upcba.sk` na odkaz exportu → web by čítal kalendár priamo (parser presunúť z `tools/kalendar.js` do `upece.js`).
