@@ -79,7 +79,7 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
 - Kanadské bodovanie: základná časť **aj playoff**; tím hráča = strana gólu (nie súpiska). Rovnaké čísla → **rovnaká priečka** (1, 2, 2, 4…),
   voliteľne abecedne alebo podľa tímu + abecedy; zobrazuje sa do 10. priečky (pri zhode aj viac riadkov). Na mobile sa skryje ikonka tímu, aby sa mená neorezávali.
   Posledný riadok tabuľky „＋ Všetci hráči sezóny (N)“ rozbalí všetkých zo súpisky sezóny aj s 0 bodmi (`L.scorers(…, Infinity, settings, roster)`),
-  „−“ zbalí späť na top 10 (aj v archíve; pri zmene sezóny sa zbalí, nepamätá sa).
+  „−“ zbalí späť na top 10 (aj v archíve; pri zmene sezóny sa zbalí, nepamätá sa). Rozbalený zoznam má „−“ **dvakrát**: na mieste, kde bolo „＋“ (za top 10), aj na konci (`playerList`; Lonzi 29. 11., UX). To isté program UPeCe.
 - Playoff: „podľa tabuľky“ (SF1 = 1.–4., SF2 = 2.–3., isté až po celej základnej časti) alebo „ručne“ (tímy SF v zápase). B3/F sa dopĺňajú z výsledkov SF.
 - Presun zápasu: pôvodný termín = ten, **z ktorého sa presúva**; pri ďalšom presune voľba posledný/prvý; dá sa aj skryť.
   Lonzi je s tým spokojný („presne tak, ako to chcem mať“) – nemeniť.

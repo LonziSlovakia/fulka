@@ -392,14 +392,20 @@
       ${open ? "Skryť, ukázať iba top 10" : `Všetci hráči sezóny <span class="cnt">(${c.v.all.length})</span>`}</button>`;
   }
   const shownPlayers = (c) => (state.allPlayers ? c.v.all : c.v.top);
+  // hráči od priečky from + tlačidlo; rozbalený zoznam má „−“ aj na mieste, kde bolo „＋“ (za top 10), aj na konci
+  function playerList(c, from, withZ) {
+    const more = moreRow(c);
+    if (!state.allPlayers || !more) return playerRows(shownPlayers(c).slice(from), c, withZ) + more;
+    const cut = Math.max(from, c.v.top.length);
+    return playerRows(c.v.all.slice(from, cut), c, withZ) + more + playerRows(c.v.all.slice(cut), c, withZ) + more;
+  }
 
   function players(c) {
     const top = c.v.top;
     const hint = "Gól = 1 bod · asistencia = 1 bod";
     if (!top.length) return `<section id="hraci" class="sec">${secHead("Kanadské bodovanie", hint)}<p class="empty">Zatiaľ nepadol žiadny gól. Body sa začnú rátať po prvom zápase.</p></section>`;
     const rest = shownPlayers(c).slice(3);
-    const more = moreRow(c);
-    const tbl = rest.length || more ? `<div class="ptbl"><div class="ptbl-row ptbl-head"><span>#</span><span>Hráč</span><span>Z</span><span>G</span><span>A</span><span>B</span></div>${playerRows(rest, c, true)}${more}</div>` : "";
+    const tbl = rest.length || moreRow(c) ? `<div class="ptbl"><div class="ptbl-row ptbl-head"><span>#</span><span>Hráč</span><span>Z</span><span>G</span><span>A</span><span>B</span></div>${playerList(c, 3, true)}</div>` : "";
     return `<section id="hraci" class="sec">${secHead("Kanadské bodovanie", hint)}<div class="podium">${top.slice(0, 3).map((x) => podiumCard(x, c)).join("")}</div>${tbl}</section>`;
   }
 
@@ -565,7 +571,7 @@
   function topPlayers(c) {
     if (!c.v.top.length) return "";
     return `<section id="hraci" class="sec" style="padding-top:48px">${secHead("Najlepší hráči", "Kanadské bodovanie celej sezóny vrátane playoff")}
-      <div class="ptbl nz"><div class="ptbl-row ptbl-head"><span>#</span><span>Hráč</span><span>G</span><span>A</span><span>B</span></div>${playerRows(shownPlayers(c), c, false)}${moreRow(c)}</div></section>`;
+      <div class="ptbl nz"><div class="ptbl-row ptbl-head"><span>#</span><span>Hráč</span><span>G</span><span>A</span><span>B</span></div>${playerList(c, 0, false)}</div></section>`;
   }
 
   function pastBody(c, open) {
@@ -636,8 +642,13 @@
     const p = raw ? upProgram(raw, L.localParts(Date.now()).date) : null;
     const rows = p ? (state.upAll ? p.all : p.top) : [];
     const news = raw ? U.news(raw.news, 2) : [];
-    const list = rows.length ? `<ul class="up-rows">${rows.map(upRow).join("")}</ul>${upMore(p)}`
-      : `<p class="up-empty">${raw ? "Program na najbližšie dni ešte nie je zverejnený." : state.upFail ? "Program sa teraz nepodarilo načítať." : "Načítavam program…"}</p>`;
+    const ul = (r) => (r.length ? `<ul class="up-rows">${r.map(upRow).join("")}</ul>` : "");
+    const cut = p ? p.top.length : 0; // rozbalený program má „−“ aj na mieste, kde bolo „＋“
+    const list = !rows.length ? "" : state.upAll && upMore(p) ? ul(rows.slice(0, cut)) + upMore(p) + ul(rows.slice(cut)) + upMore(p) : ul(rows) + upMore(p);
+    return upCard(list, raw, news);
+  }
+  function upCard(list, raw, news) {
+    list = list || `<p class="up-empty">${raw ? "Program na najbližšie dni ešte nie je zverejnený." : state.upFail ? "Program sa teraz nepodarilo načítať." : "Načítavam program…"}</p>`;
     const items = news.map((n) => `<a class="up-news-it" href="${esc(n.link)}" target="_blank" rel="noopener"><small>${esc(n.date)}</small><b>${esc(n.title)}</b><span>${esc(n.sub)}</span></a>`).join("");
     return `<div class="up-card up-cal">${upChip("Kalendár UPeCe")}<h3 class="up-h">Čo sa najbližšie deje v UPeCe</h3>${list}
       <a class="up-link" href="${U.CALENDAR}" target="_blank" rel="noopener">Celý kalendár ${arrow}</a>
