@@ -8,6 +8,7 @@ const fs = require("fs");
 
 const SITE = "https://www.upcba.sk/";
 const KEEP_DAYS = 7; // udalosti, ktoré skončili pred viac než týždňom, sa do JSON nedávajú
+const AHEAD_DAYS = 25; // ani tie, ktoré začínajú neskôr (web ukazuje 20 dní, upece.js DAYS; 5 dní rezerva, keby Action deň-dva nebežala)
 
 // riadky iCal: pokračovanie riadku začína medzerou (RFC 5545 „folding“)
 const unfold = (ics) => String(ics).replace(/\r\n/g, "\n").replace(/\n[ \t]/g, "").split("\n");
@@ -97,11 +98,12 @@ function lastDay(e) {
   const extra = (e.a || []).slice(-1)[0] || "";
   return extra > day ? extra : day;
 }
-// iba udalosti, ktoré ešte prebiehajú alebo skončili nedávno; zoradené podľa začiatku
+// iba udalosti, ktoré ešte prebiehajú alebo skončili nedávno a začínajú najneskôr o AHEAD_DAYS dní; zoradené podľa začiatku
 function keep(events, today) {
   const [y, m, d] = today.split("-").map(Number);
-  const from = new Date(Date.UTC(y, m - 1, d - KEEP_DAYS)).toISOString().slice(0, 10);
-  return events.filter((e) => lastDay(e) >= from).sort((a, b) => (a.s < b.s ? -1 : a.s > b.s ? 1 : a.t.localeCompare(b.t)));
+  const day = (n) => new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+  const from = day(-KEEP_DAYS), to = day(AHEAD_DAYS);
+  return events.filter((e) => lastDay(e) >= from && e.s.slice(0, 10) <= to).sort((a, b) => (a.s < b.s ? -1 : a.s > b.s ? 1 : a.t.localeCompare(b.t)));
 }
 
 // JSON s jednou udalosťou na riadok (prehľadné zmeny v gite); bez dátumu stiahnutia, aby sa súbor menil iba so zmenou kalendára

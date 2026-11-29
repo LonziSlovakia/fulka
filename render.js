@@ -6,7 +6,7 @@
   const L = window.Logic;
   const U = window.Upece;
   const app = document.getElementById("app");
-  const state = { data: null, season: new URLSearchParams(location.search).get("sezona"), open: undefined, menu: false, photos: true, layout: "wide", allPlayers: false };
+  const state = { data: null, season: new URLSearchParams(location.search).get("sezona"), open: undefined, menu: false, photos: true, layout: "wide", allPlayers: false, upAll: false };
 
   /* ---------- Drobnosti ---------- */
   const STAGE = { SF1: "Semifinále 1", SF2: "Semifinále 2", B3: "O 3. miesto", F: "Finále" };
@@ -615,17 +615,28 @@
     return `<li class="up-row ${r.kind}"><span class="up-day"><small>${esc(r.dn)}</small><b>${r.dd}</b></span>
       <span class="up-ev">${meta ? `<small>${esc(meta)}</small>` : ""}<b>${esc(r.title)}</b>${r.sub ? `<span>${esc(r.sub)}</span>` : ""}</span></li>`;
   }
-  // program sa ráta iba pri nových dátach alebo novom dni, nie pri každom prekreslení (menu, rozbalenie hráčov…)
+  // program sa ráta iba pri nových dátach alebo novom dni, nie pri každom prekreslení (menu, rozbalenie hráčov…);
+  // top = najviac 10 riadkov, all = všetko na U.DAYS dní (tlačidlo pod programom)
   let upMemo = null;
   function upProgram(raw, today) {
-    if (!upMemo || upMemo.raw !== raw || upMemo.today !== today) upMemo = { raw, today, rows: U.program(raw.week, today, 10, raw.cal) };
-    return upMemo.rows;
+    if (!upMemo || upMemo.raw !== raw || upMemo.today !== today) {
+      upMemo = { raw, today, top: U.program(raw.week, today, 10, raw.cal), all: U.program(raw.week, today, Infinity, raw.cal) };
+    }
+    return upMemo;
+  }
+  // ＋ rozbalí celý program, − zbalí späť na 10 riadkov (ako „Všetci hráči sezóny“)
+  function upMore(p) {
+    if (p.all.length <= p.top.length) return "";
+    const open = state.upAll;
+    return `<button type="button" class="ptbl-more up-more" data-act="upAll" aria-expanded="${open}"><span class="pm" aria-hidden="true">${open ? "−" : "+"}</span>
+      ${open ? "Skryť, ukázať iba 10" : `Celý program na ${U.DAYS} dní <span class="cnt">(${p.all.length})</span>`}</button>`;
   }
   function upCalendar() {
     const raw = state.up;
-    const rows = raw ? upProgram(raw, L.localParts(Date.now()).date) : [];
+    const p = raw ? upProgram(raw, L.localParts(Date.now()).date) : null;
+    const rows = p ? (state.upAll ? p.all : p.top) : [];
     const news = raw ? U.news(raw.news, 2) : [];
-    const list = rows.length ? `<ul class="up-rows">${rows.map(upRow).join("")}</ul>`
+    const list = rows.length ? `<ul class="up-rows">${rows.map(upRow).join("")}</ul>${upMore(p)}`
       : `<p class="up-empty">${raw ? "Program na najbližšie dni ešte nie je zverejnený." : state.upFail ? "Program sa teraz nepodarilo načítať." : "Načítavam program…"}</p>`;
     const items = news.map((n) => `<a class="up-news-it" href="${esc(n.link)}" target="_blank" rel="noopener"><small>${esc(n.date)}</small><b>${esc(n.title)}</b><span>${esc(n.sub)}</span></a>`).join("");
     return `<div class="up-card up-cal">${upChip("Kalendár UPeCe")}<h3 class="up-h">Čo sa najbližšie deje v UPeCe</h3>${list}
@@ -776,6 +787,12 @@
       // po zbalení dlhého zoznamu ostať pri tlačidle, nie niekde pod tabuľkou
       const btn = app.querySelector('[data-act="allPlayers"]');
       if (!state.allPlayers && btn && btn.getBoundingClientRect().top < 0) btn.scrollIntoView({ block: "center" });
+    }
+    else if (act === "upAll") {
+      state.upAll = !state.upAll;
+      render();
+      const btn = app.querySelector('[data-act="upAll"]');
+      if (!state.upAll && btn && btn.getBoundingClientRect().top < 0) btn.scrollIntoView({ block: "center" });
     }
     else if (act === "open") {
       const c = context();

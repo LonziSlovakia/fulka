@@ -48,7 +48,7 @@ Stav k 21. 11. 2026.
 | `tabula.html` | druhá obrazovka (bez prihlásenia a bez databázy, číta iba `localStorage`; `F` / dvojklik = celá obrazovka) |
 | `styles.css` | vzhľad webu, tokeny ako CSS premenné, tímové farby cez `--c --d --ink`, layout cez container queries |
 | `hra/` | **Hra** `ful.upcba.sk/hra/` (v menu webu „Hráč dňa“): `index.html`, `cards.js` (čisté funkcie kariet, testované), `hra.js` (vykreslenie, balík, modlitby), `hra.css` |
-| `tests/*.test.js` | `node --test tests/*.test.js` (105 testov: `logic` 53, `upece` 12, `board` 25, `hra` 15; `node --test tests/` na Node 22 nejde) |
+| `tests/*.test.js` | `node --test tests/*.test.js` (106 testov: `logic` 53, `upece` 13, `board` 25, `hra` 15; `node --test tests/` na Node 22 nejde) |
 | `tools/` | lokálne testovanie v prehliadači (nižšie) |
 | `design/` | pôvodné návrhy webu a admina (predloha) |
 | `assets/logos` | SVG logá tímov, FUL, `upece.png`, `supabase.svg`, `ufl.svg` + `ufl-lesk.svg` (logo UFL obkreslené pre tajnú kartu, lesk = maska lesklých častí), `verbisti.svg` (zlaté logo verbistov pre tajnú kartu), `veniec.svg` (veniec za celú kolekciu) · `assets/anim` animované logá (WebP, bezstratovo z GIF) · `assets/gif` pôvodné GIF (zdroj pre `tools/webp-smooth.py`) |
@@ -98,14 +98,15 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
 - **Sekcia „Z UPeCe“** (nad pätou, podľa návrhu z Claude Design, ktorý Lonzi poslal iba ako screenshot): tri stĺpce podpora → kalendár → ponuka, na úzkej obrazovke pod sebou.
   - Podpora: logo `assets/logos/upece-512.png` (z upcba.sk, čierne na bielom → na webe `invert` + `mix-blend-mode: screen`), „Zisti viac“ → upcba.sk.
   - Kalendár naživo z WordPress REST API upcba.sk (CORS povolený): posledné 2 príspevky kategórie **Oznamy (174)**, z tabuľky
-    `td.day/.liturgy/.mass/.events` sa skladá program na **najbližšie 2 týždne** od dnes (max 10 riadkov; Lonzi 21. 11.), nadpis „Čo sa najbližšie deje v UPeCe“.
+    `td.day/.liturgy/.mass/.events` sa skladá program na **najbližších 20 dní** od dnes (`U.DAYS`): 10 riadkov a pod nimi „＋ Celý program na 20 dní (N)“ rozbalí všetky, „−“ zbalí (ako Všetci hráči; `state.upAll`; Lonzi 29. 11.), nadpis „Čo sa najbližšie deje v UPeCe“.
     Oznam na ďalší týždeň býva až ku koncu týždňa, preto sa **dni bez oznamu doplnia z kalendára upcba.sk** (26. 11. 2026, nižšie).
   - **Kalendár upcba.sk** (plugin All-in-One Event Calendar): iCal z odkazu „Odoberať → Pridať do iného kalendára“ nemá CORS (prehliadač ho čítať nesmie) a nie je vo WordPress REST API.
     Preto ho **GitHub Action `.github/workflows/kalendar.yml`** každé 3 hodiny (aj ručne: Actions → „Kalendár UPeCe“ → Run workflow) stiahne obyčajným `curl` (Cloudflare ho pustí),
-    `tools/kalendar.js` ho prerobí na `data/upece-kalendar.json` (udalosti s pravidlami opakovania, nie rozpísané dni → súbor sa mení iba so zmenou kalendára; staršie než týždeň vynechá)
-    a ak sa zmenil, commitne ho (autor `github-actions[bot]`) a vyžiada nasadenie webu `gh api … pages/builds` – **zistené 27.–28. 11.: zbytočné**, push z Action nasadenie spustí sám (pri každom commite boli 2 buildy naraz); riadok sa dá zmazať, ak Lonzi povie.
+    `tools/kalendar.js` ho prerobí na `data/upece-kalendar.json` (udalosti s pravidlami opakovania, nie rozpísané dni; vynechá skončené pred viac než týždňom a začínajúce neskôr ako o 25 dní (`AHEAD_DAYS` = 20 dní webu + 5 rezerva) → súbor sa mení so zmenou kalendára a keď udalosť vojde do okna)
+    a ak sa zmenil, commitne ho (autor `github-actions[bot]`); push z Action spustí nasadenie webu sám (overené 27.–28. 11., riadok `gh api … pages/builds` zmazaný 29. 11.).
+    iCal má ~11 kB a upcba.sk export ignoruje parametre od–do (filtruje sa iba kategória) → sťahuje sa celý, nevadí.
     Pozor: Action commituje do `main` → pred prácou `git pull`.
-    Web (`upece.js` `calendarDays`, `occurrences`) rozpíše opakovania (týždenne, každý 2. týždeň, denne, mesačne, ročne; vynechané dni `x`, dni navyše `a` = RDATE) na 2 týždne.
+    Web (`upece.js` `calendarDays`, `occurrences`) rozpíše opakovania (týždenne, každý 2. týždeň, denne, mesačne, ročne; vynechané dni `x`, dni navyše `a` = RDATE) na 20 dní.
     **Presunutý výskyt série** (rovnaké UID + RECURRENCE-ID) rieši `tools/kalendar.js` (`applyChanges`): pôvodný deň pridá do `x` série, nový termín je samostatná udalosť (chýbajúci názov/miesto zo série);
     zrušené (`STATUS:CANCELLED`, výskyt aj celá udalosť) sa do JSON nedostanú. Cieľ (Lonzi 26. 11.): na webe iba skutočné omše podľa kalendára.
     Spojenie s oznamami (`program`): deň z oznamu má prednosť (liturgia, miesta, časy); z kalendára sa k nemu pridajú iba jednorazové akcie, a keď už v oznamu sú
@@ -121,7 +122,7 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
   - **Výnimočná akcia** (zvýraznená tyrkysovou) = má v tom týždni vlastný oznam s dátumom (`notice-title` „Názov D. M.“). Oznam s dátumom a časom,
     ktorý nie je v tabuľke, sa doplní ako riadok. „… do D. M.“ je uzávierka, nie akcia.
   - **Cache programu** `fulka-upece-v1` (`at` = čas stiahnutia): mladšia ako 15 min (`U.fresh`) → web nič nesťahuje (žiadny spam na upcba.sk pri obnovovaní), inak 3 požiadavky (oznamy, novinky, `upece-kalendar.json`).
-    Program sa ráta iba pri nových dátach alebo novom dni (`upProgram` v `render.js`), nie pri každom `render()`.
+    Program (top 10 aj celý) sa ráta iba pri nových dátach alebo novom dni (`upProgram` v `render.js`), nie pri každom `render()`.
   - Novinky: 2 posledné príspevky z **Aktuality (165)** bez Oznamov. Odkazy iba na `https://www.upcba.sk/…`, texty sa escapujú.
   - „Celý kalendár“ → upcba.sk/kalendar/ (curl dostane 403 od Cloudflare, prehliadač je OK) · „Všetko, čo ponúkame“ → upcba.sk/o-upece/.
   - Ponuka: zoznam z nastavení (`upeceOffer`) + **všetky tímy z databázy** (aj tie, ktoré ešte nie sú v žiadnej sezóne), s menom miesta (`venue`), poradie podľa mena.

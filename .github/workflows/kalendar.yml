@@ -12,8 +12,7 @@ on:
   workflow_dispatch: {} # tlačidlo „Run workflow“
 
 permissions:
-  contents: write # uložiť nový JSON (commit)
-  pages: write # po uložení spustiť nasadenie webu
+  contents: write # uložiť nový JSON (commit); push sám spustí nasadenie webu
 
 concurrency:
   group: kalendar
@@ -49,8 +48,6 @@ jobs:
         run: node tools/kalendar.js "$RUNNER_TEMP/upece.ics" data/upece-kalendar.json
 
       - name: Uložiť, ak sa kalendár zmenil
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           if git diff --quiet -- data/upece-kalendar.json; then echo "Kalendár sa nezmenil – nič sa neukladá."; exit 0; fi
           git diff --stat -- data/upece-kalendar.json
@@ -60,5 +57,3 @@ jobs:
           git commit -m "Kalendár UPeCe: zmena na upcba.sk"
           git pull --rebase
           git push
-          # commit z GitHub Action sám nasadenie webu nespustí → požiadať oň
-          gh api -X POST "repos/${{ github.repository }}/pages/builds" > /dev/null && echo "Nasadenie webu spustené."

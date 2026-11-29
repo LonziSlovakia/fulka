@@ -63,15 +63,16 @@ test("akcia iba v oznamoch (nie v tabuľke) sa doplní, ak má čas", () => {
   ]);
 });
 
-test("program: od dnes na 2 týždne, výnimočné akcie sa neodrežú", () => {
+test("program: od dnes na 20 dní, výnimočné akcie sa neodrežú", () => {
   const rows = U.program([W1], "2026-10-22", 3);
   assert.equal(rows[0].date, "2026-10-22");
   assert.ok(rows.some((r) => r.title === "Nikodémova noc"));
   assert.equal(rows.length, 3);
   assert.deepEqual([rows[0].dn, rows[0].dd], ["Št", 22]);
-  assert.equal(U.program([W1], "2026-11-09").length, 0); // 14 dní po konci týždňa už nič
-  assert.ok(U.program([W1], "2026-10-12").some((r) => r.date === "2026-10-25")); // 13 dní dopredu ešte áno
-  assert.equal(U.program([W1], "2026-10-11").filter((r) => r.date === "2026-10-25").length, 0); // 14. deň už nie
+  assert.equal(U.program([W1], "2026-11-09").length, 0); // po konci týždňa už nič
+  assert.ok(U.program([W1], "2026-10-06").some((r) => r.date === "2026-10-25")); // 19 dní dopredu ešte áno
+  assert.equal(U.program([W1], "2026-10-05").filter((r) => r.date === "2026-10-25").length, 0); // 20. deň už nie
+  assert.ok(U.program([W1], "2026-10-20", Infinity).length > U.program([W1], "2026-10-20", 3).length); // „Celý program“ = bez stropu riadkov
 });
 
 test("novinky: dátum, nadpis s entitami, skrátený úvod, odkazy iba na upcba.sk", () => {
@@ -161,4 +162,10 @@ test("cache programu: čerstvá 15 minút, bez času alebo z budúcnosti nie", (
   assert.equal(U.fresh({ at: now + 60e3 }, now), false);
   assert.equal(U.fresh({}, now), false);
   assert.equal(U.fresh(null, now), false);
+});
+
+test("kalendár: do JSON iba udalosti, ktoré začínajú najneskôr o 25 dní (web ukazuje 20 dní)", () => {
+  const ev = [{ t: "Omša", s: "2026-09-14T19:00", r: { f: "WEEKLY", i: 1 } }, { t: "Turnaj", s: "2026-12-21T15:00" }, { t: "Trhy", s: "2026-12-22T21:00" }, { t: "Ples", s: "2027-02-05T20:00" }];
+  assert.deepEqual(K.keep(ev, "2026-11-26").map((e) => e.t), ["Omša", "Turnaj"]); // séria z minulosti ostáva, 21. 12. = 25. deň
+  assert.equal(U.DAYS, 20);
 });

@@ -206,11 +206,11 @@
     return days;
   }
 
-  // program na najbližšie 2 týždne (DAYS dní od dnes): novší príspevok prepíše rovnaký deň zo staršieho;
+  // program na najbližších DAYS dní od dnes: novší príspevok prepíše rovnaký deň zo staršieho;
   // najviac max riadkov, ale výnimočné akcie sa neodrežú nikdy (namiesto nich vypadnú bežné riadky na konci).
   // Deň z týždenného oznamu má prednosť (liturgický kalendár, miesta); z kalendára upcba.sk sa k nemu doplnia iba jednorazové akcie.
   // Dni, na ktoré oznam ešte nevyšiel, sa vezmú celé z kalendára (cal = data/upece-kalendar.json).
-  const DAYS = 14;
+  const DAYS = 20;
   function program(posts, today, max = 10, cal) {
     const days = {};
     (posts || []).slice().reverse().forEach((p) => parseWeek(p).forEach((d) => { days[d.date] = d; }));
@@ -278,7 +278,7 @@
   const Upece = {
     SITE, CALENDAR: `${SITE}/kalendar/`, OFFER: `${SITE}/o-upece/`,
     decode, text, lines, safeLink, weekStart, dateOf, noticeHead, noticeTime, notices, massRow, eventRows, parseWeek, occurrences, calendarDays, program, news,
-    readCache, fresh, load,
+    DAYS, readCache, fresh, load,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = Upece;
   else window.Upece = Upece;
