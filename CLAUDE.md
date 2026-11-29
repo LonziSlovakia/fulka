@@ -28,6 +28,8 @@ Stav k 21. 11. 2026.
   `supabase/3-zalohy.sql` (ručné zálohy + poistka; spustené a Lonzim otestované 3. 11. 2026), `supabase/4-terminy-sezony.sql` (termíny sezóny; spustené 19. 11. 2026),
   `supabase/5-roly-vlastnik.sql` (roly, zálohy iba vlastník; spustené a Lonzim overené 26. 11. 2026 – vlastník = jeho hlavný účet).
   Demo tím Kuchynka Ants si Lonzi vytvorí sám v admine (SQL na to **nechce**); logá sú v `demo/ants/`.
+- Zdrojové grafiky mimo repozitára (fotky kapitánov, plagáty, logá vo všetkých veľkostiach, videá, AI návrhy, demo Ants) sú u Lonziho vo Windows v `C:\Users\lonzi\Downloads\UPeCe\FULka`
+  (WSL `/mnt/c/Users/lonzi/Downloads/UPeCe/FULka`, upratané 29. 11. 2026 z `Downloads\liga`; nič na ne neodkazuje, web ich nepotrebuje).
 - Sezóny: Zimná 2026 `z26` (pilotná, skončená), Letná 2027 `l27` (pripravujeme). Tímy Veľká sála Giants, Libresso Brewers, Recepcia Rangers, Kaplnka Saints.
 
 ## Súbory
