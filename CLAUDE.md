@@ -87,6 +87,7 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
 - Rozloženie „úzke“: obsah max. 1000 px, kompaktné tabuľky, rozpis vycentrovaný, tímy 2×2. Mená a logá tímov v rozpise väčšie v oboch režimoch.
 - **Načítavanie fotiek (Lonzi 29. 11., „vo vlaku“):** veľká fotka (kapitán v Tímoch, stupeň víťazov, pásik Hráč dňa, karta v hre) je neviditeľná, kým sa nenačíta, a dovtedy na jej mieste pulzuje silueta (`skel`, iba opacity);
   avatar v zoznamoch ukazuje najprv iniciály (statické, bez pulzovania) a fotka ich prekryje po načítaní. Pri chybe ostane silueta/iniciály. Už načítané fotky sa pri prekreslení ukážu hneď (bez bliknutia). Admin nemení.
+  **Dočasné ladenie `?debug=skeleton`** (web aj `hra/`, v `photos.js`): fotky sa nikdy neukážu, iba siluety a iniciály – Lonzi si pozrie vzhľad, potom zmazať.
 - Fotky: bucket `hraci/<player_id>/full|head|face.webp?v=<čas>`. Hromadné nahratie v Tímy podľa mien súborov `<player_id>_full|_head|_face`.
   Jedna fotka → výrez hlavy a avatar sa vyrobia samé. Fotky kapitánov sú nahraté. Ukazujú sa pri kapitánoch v Tímoch a v bodovaní.
 - Nové tímy: logo do bucketu `timy/<id>/logo.*` (bucket berie iba PNG/JPG/WebP, nie SVG).
