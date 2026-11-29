@@ -358,9 +358,6 @@
 .a-bk-row .txt { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .a-bk-row .txt b { font-weight: 700; font-size: 16px; }
 .a-bk-row .info { font-size: 13px; color: var(--fg-2); overflow-wrap: anywhere; }
-.a-bk-kind { padding: 1px 6px; border: 1px solid var(--fg-3); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-2); }
-.a-bk-kind.manual { border-color: var(--fg); color: var(--fg); }
-.a-bk-kind.restore, .a-bk-kind.file { border-color: var(--moved); color: var(--moved); }
 .a-bk-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .a-fs .a-bk-back { color: #ff8a8a; border-color: #5e0710; }
 .a-filebtn { cursor: pointer; }

@@ -28,9 +28,7 @@ a { color: inherit; }
 .page { container-type: inline-size; min-height: 100vh; background: var(--bg); }
 .fc { font-family: var(--fc); }
 .wrap { max-width: 1280px; margin: 0 auto; padding-left: var(--pad); padding-right: var(--pad); }
-.skew { transform: skewX(-10deg); }
 .upper { text-transform: uppercase; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- Pozadia „shard“ ---------- */
 .fill { position: absolute; inset: 0; }

@@ -169,3 +169,12 @@ test("kalendár: do JSON iba udalosti, ktoré začínajú najneskôr o 25 dní (
   assert.deepEqual(K.keep(ev, "2026-11-26").map((e) => e.t), ["Omša", "Turnaj"]); // séria z minulosti ostáva, 21. 12. = 25. deň
   assert.equal(U.DAYS, 20);
 });
+
+test("kalendár: opakovanie mesačne, ročne a neznáme; viac omší v jeden deň = jeden riadok", () => {
+  assert.deepEqual(U.occurrences({ t: "X", s: "2026-01-31T10:00", r: { f: "MONTHLY", i: 1 } }, "2026-01-01", "2026-05-01"), ["2026-01-31", "2026-03-31"]); // mesiace bez 31. sa preskočia
+  assert.deepEqual(U.occurrences({ t: "X", s: "2024-12-08T10:00", r: { f: "YEARLY", i: 1 } }, "2026-12-01", "2027-01-01"), ["2026-12-08"]);
+  assert.deepEqual(U.occurrences({ t: "X", s: "2026-12-08T10:00", r: { f: "HOURLY", i: 1 } }, "2026-12-01", "2027-01-01"), ["2026-12-08"]); // neznáme = iba prvý deň
+  const days = U.calendarDays({ udalosti: [{ t: "Sv. omša", s: "2026-12-06T10:00", p: "Veľká sála" }, { t: "Sv. omša", s: "2026-12-06T08:00", p: "Kaplnka" },
+    { t: "Sv. omša", s: "2026-12-06T22:00", p: "Kaplnka" }] }, "2026-12-06", "2026-12-07");
+  assert.deepEqual(days["2026-12-06"].map((r) => [r.time, r.title, r.place]), [["8:00 · 10:00 · 22:00", "Sv. omše", "Veľká sála a Kaplnka"]]);
+});

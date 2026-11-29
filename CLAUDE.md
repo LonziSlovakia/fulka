@@ -51,7 +51,7 @@ Stav k 21. 11. 2026.
 | `tabula.html` | druhá obrazovka (bez prihlásenia a bez databázy, číta iba `localStorage`; `F` / dvojklik = celá obrazovka) |
 | `styles.css` | vzhľad webu, tokeny ako CSS premenné, tímové farby cez `--c --d --ink`, layout cez container queries |
 | `hra/` | **Hra** `ful.upcba.sk/hra/` (v menu webu „Hráč dňa“): `index.html`, `cards.js` (čisté funkcie kariet, testované), `hra.js` (vykreslenie, balík, modlitby), `hra.css` |
-| `tests/*.test.js` | `node --test tests/*.test.js` (106 testov: `logic` 53, `upece` 13, `board` 25, `hra` 15; `node --test tests/` na Node 22 nejde) |
+| `tests/*.test.js` | `node --test tests/*.test.js` (107 testov: `logic` 53, `upece` 14, `board` 25, `hra` 15; `node --test tests/` na Node 22 nejde) |
 | `tools/` | lokálne testovanie v prehliadači (nižšie) |
 | `design/` | pôvodné návrhy webu a admina (predloha) |
 | `assets/logos` | SVG logá tímov, FUL, `upece.png`, `supabase.svg`, `ufl.svg` + `ufl-lesk.svg` (logo UFL obkreslené pre tajnú kartu, lesk = maska lesklých častí), `verbisti.svg` (zlaté logo verbistov pre tajnú kartu), `veniec.svg` (veniec za celú kolekciu) · `assets/anim` animované logá (WebP, bezstratovo z GIF) · `assets/gif` pôvodné GIF (zdroj pre `tools/webp-smooth.py`) |
@@ -256,6 +256,9 @@ node tools/shot.js "http://127.0.0.1:8770/fulka/?edit" 1440 /tmp/a.png @tools/fa
 - `shot.js` s `THROTTLE=4` spomalí procesor 4× (ako slabší mobil), `H=655` = pevná výška okna (celoobrazovkové vrstvy), `TOUCH=1` = dotyková obrazovka; `tools/hra-fps.js` zmeria FPS hry (`window.HRA_FPS='kolekcia|detail|balik'`).
 - Hra: `tools/hra-pack.js` (krok pre `shot.js`: otvorí balík, `window.HRA_STOP='pack|back|front|sum'`, `window.HRA_LUCK=0.99` = samé legendary),
   `tools/hra-all.js` (+ `RELOAD`: naplní kolekciu všetkými kartami na pozretie). Bez prihlásenia, nič nezapisuje do DB.
+- **Pokrytie kódu (29. 11.):** testy `node --test --experimental-test-coverage tests/*.test.js` (nepokryté sú iba časti pre prehliadač: localStorage, fetch, window);
+  v prehliadači `bash tools/coverage-run.sh` (≈18 behov: web, archív, admin cez `tools/admin-explore.js` = klikanie po všetkých záložkách s mock-db, tabuľa, hra) → `tools/coverage.js` vypíše nespustené funkcie
+  (`shot.js` s `COVERAGE=x.json`). Nespustená ≠ mŕtva (živá sezóna, nahrávanie fotiek, chyby siete). Kontrola 29. 11.: mŕtvy bol iba `DB.saveCache` a CSS `.skew`, `.sr`, `.a-bk-kind` – zmazané.
 - Port 8765 používa iný projekt – nezabíjať.
 
 ## Nasadenie

@@ -1,7 +1,8 @@
 /* Screenshot + chyby z konzoly cez headless Chromium (Playwright), bez knižníc.
    node tools/shot.js <url> <šírka> <výstup.png> [krok…]
    krok = JS výraz (vráti hodnotu → vypíše sa), alebo "RELOAD"; súbor s krokom: "@tools/mock-db.js"
-   CLIP=x,y,w,h → iba výrez, THROTTLE=4 → 4× pomalší procesor, TOUCH=1 → dotyková obrazovka, H=786 → pevná výška okna (bez roztiahnutia na celú stránku; na celoobrazovkové vrstvy hry). Najprv spusti bash tools/setup.sh */
+   CLIP=x,y,w,h → iba výrez, THROTTLE=4 → 4× pomalší procesor, TOUCH=1 → dotyková obrazovka, H=786 → pevná výška okna (bez roztiahnutia na celú stránku; na celoobrazovkové vrstvy hry).
+   COVERAGE=/tmp/x.json → uloží, ktoré funkcie JS sa spustili (vyhodnotí tools/coverage.js). Najprv spusti bash tools/setup.sh */
 const { spawn } = require("child_process");
 const fs = require("fs");
 const path = require("path");
@@ -39,15 +40,21 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   if (process.env.THROTTLE) await send("Emulation.setCPUThrottlingRate", { rate: +process.env.THROTTLE }); // THROTTLE=4 → procesor 4× pomalší (slabší mobil)
   await send("Emulation.setDeviceMetricsOverride", { width: +width, height: H, deviceScaleFactor: 1, mobile: +width < 600 });
   if (process.env.TOUCH) await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 }); // TOUCH=1 → dotykový mobil (hover: none, pointer: coarse)
+  // pokrytie: ktoré funkcie sa spustili; pred RELOAD a na konci sa zoberie snímka (po obnovení stránky sú to nové skripty)
+  const cov = [];
+  const covSnap = async () => { if (process.env.COVERAGE) cov.push(...(await send("Profiler.takePreciseCoverage")).result.result); };
+  if (process.env.COVERAGE) { await send("Profiler.enable"); await send("Profiler.startPreciseCoverage", { callCount: true, detailed: false }); }
   await send("Page.navigate", { url });
   await sleep(3500);
   for (const pre of pres) {
-    if (pre === "RELOAD") { await send("Page.reload"); await sleep(3000); continue; }
+    if (pre === "RELOAD") { await covSnap(); await send("Page.reload"); await sleep(3000); continue; }
     const r = await send("Runtime.evaluate", { expression: pre, awaitPromise: true, returnByValue: true });
     if (r.result?.exceptionDetails) console.log("krok CHYBA:", r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text);
     else if (r.result?.result?.value !== undefined) console.log("krok:", JSON.stringify(r.result.result.value));
     await sleep(800);
   }
+  await covSnap();
+  if (process.env.COVERAGE) fs.writeFileSync(process.env.COVERAGE, JSON.stringify(cov.filter((c) => /^https?:\/\/127\.0\.0\.1/.test(c.url))));
   const { result } = await send("Runtime.evaluate", { expression: "document.documentElement.scrollHeight", returnByValue: true });
   if (!process.env.H) await send("Emulation.setDeviceMetricsOverride", { width: +width, height: Math.min(result.result.value, 16000), deviceScaleFactor: 1, mobile: +width < 600 });
   await sleep(500);

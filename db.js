@@ -160,7 +160,6 @@
     cached,
     fresh,
     load,
-    saveCache: (d) => ls.set(CACHE_KEY, d),
     user: () => (session ? session.user : null),
     signIn,
     signOut,
