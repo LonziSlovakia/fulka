@@ -44,3 +44,22 @@ Stav: nič z toho ešte nie je opravené. Opravy pôjdu na `refactor`, do `main`
 2. **A3 + C3** (góly pri starých dátach), **C2** (`run()`), **A1** (pád webu z upcba.sk).
 3. Drobnosti A5, A6 (SQL – spustí Lonzi), B1–B3, C4–C6.
 4. Upratanie a výkon: A4 (stránkovanie, kým je čas), B4, B5, C7, C8.
+5. **Refaktor celého kódu (D1–D8 nižšie)** – až po opravách 1–4, po malých krokoch.
+
+## Refaktor kódu (Lonzi 29. 11. 2026)
+
+Lonzi chce celý kód zlepšiť: zbaviť sa duplikátov, spraviť ho logickejší, čitateľnejší a modulárny, s popisnými názvami.
+**Na webe sa nič viditeľné nemení.** Stav nižšie je z `main` k 29. 11. (`main` je odvtedy ~35 commitov pred `refactor` – pred refaktorom zlúčiť `main` do `refactor`, alebo začať novú vetvu z `main`; čísla riadkov hore sú staré).
+
+| # | Čo | Teraz | Návrh |
+|---|---|---|---|
+| D1 | `esc()` (ochrana textu pred HTML) | definovaná 5× (`render.js`, `admin.js`, `hra/hra.js`, `board-view.js`, `board-admin.js`) | jeden spoločný súbor pre web, hru, admin aj tabuľu (napr. `photos.js` rozšíriť na `ui.js`: `esc`, `vars`, `ghost`, `ld`); zahŕňa aj C7 |
+| D2 | tlačidlo ＋/− rozbaliť | `moreRow` (hráči) a `upMore` (program UPeCe) sú skoro rovnaké, aj delenie zoznamu („−“ na mieste ＋ aj na konci: `playerList`, `upCalendar`) | jedna funkcia (napr. `expandToggle(act, open, texty)` + `withToggle(rows, cut, open)`) |
+| D3 | zoznamy | každá sekcia skladá riadky po svojom: `playerRows`, `upRow`, súpiska v `teams`, tabuľka tímov | spoločné stavebné kúsky (riadok avatar + meno + tím, hlavička zoznamu), jednotné triedy |
+| D4 | farby natvrdo | ~270 hex farieb v CSS/JS mimo `:root`, `#333333` 23× (hlavne `admin.css`), veľa rôznych odtieňov sivej | premenné v `:root` (pár sivých: rámik, text 2/3, pozadie karty), farby tried kariet a tímov na jednom mieste |
+| D5 | veľké súbory | `admin.js` 1544 riadkov, `render.js` 884 | rozdeliť podľa sekcií (admin: zápasy, sezóny, tímy, zálohy, nastavenia; web: hlavička, banner, tabuľka, hráči, playoff, archív, UPeCe, päta) – bez buildu = viac `<script>` alebo jeden spoločný objekt |
+| D6 | názvy | jednopísmenové a skratky: `c`, `v`, `S`, `T`, `P`, `t`, `x`, `k`, moduly `L`, `U`, `C`, `B` | popisné (`ctx`, `seasonView`, `teamsById`, `playersById`, `team`, `row`…); skratky modulov aspoň vysvetliť v hlavičke súboru |
+| D7 | spoločné časti webu a hry | hlavička s logom (veniec), päta, tlačidlo „hore“ sú v `render.js` aj `hra/hra.js` zvlášť | spoločné funkcie |
+| D8 | komentáre a štruktúra | rôzne hustá dokumentácia, niektoré dlhé funkcie (napr. `program` v `upece.js`) | malé funkcie, ktoré sa dajú skladať; krátka hlavička každého súboru (čo robí, odkiaľ sa volá) |
+
+Postup: po malých krokoch, každý krok samostatný commit; pred a po kroku `node --test tests/*.test.js` a screenshoty `tools/shot.js` (desktop 1440 aj mobil 390, web, `?edit`, hra, tabuľa) – musia vyzerať rovnako.
