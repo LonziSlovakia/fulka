@@ -15,7 +15,7 @@
   const ZIG = '<svg aria-hidden="true" width="132" height="18" viewBox="0 0 132 18"><polyline points="0,15 11,3 22,15 33,3 44,15 55,3 66,15 77,3 88,15 99,3 110,15 121,3 132,15" fill="none" stroke="#FFFFFF" stroke-width="3"></polyline></svg>';
   const ZIG_SM = '<svg aria-hidden="true" width="88" height="14" viewBox="0 0 88 14"><polyline points="0,12 8,2 16,12 24,2 32,12 40,2 48,12 56,2 64,12 72,2 80,12 88,2" fill="none" stroke="#FFFFFF" stroke-width="2.5"></polyline></svg>';
   const chev = (size = 12) => `<svg class="chev" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>`;
-  const ghost = (style) => `<svg class="ghost" aria-hidden="true" viewBox="0 0 100 120" fill="currentColor" style="${style}"><circle cx="50" cy="34" r="21"></circle><path d="M8 120c0-28 19-46 42-46s42 18 42 46z"></path></svg>`;
+  const { ghost, ld } = window.Photos; // silueta a načítavanie fotiek (photos.js)
   const rail = (color) => `<svg aria-hidden="true" viewBox="0 0 20 120" preserveAspectRatio="none"><polyline points="10,0 3,10 17,20 3,30 17,40 3,50 17,60 3,70 17,80 3,90 17,100 3,110 10,120" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"></polyline></svg>`;
 
   const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -115,7 +115,8 @@
 
   function avatar(p, t, small) {
     const src = photo(p, "photo_face");
-    const inner = src ? `<img src="${esc(src)}" alt="" loading="lazy">` : `<span>${esc(L.initials(p ? p.name : "?"))}</span>`;
+    // iniciály sú tam vždy; fotka ich prekryje, až keď sa načíta
+    const inner = `${src ? `<img class="${ld(src)}" src="${esc(src)}" alt="" loading="lazy">` : ""}<span>${esc(L.initials(p ? p.name : "?"))}</span>`;
     return `<span class="av${small ? " sm" : ""}" style="${vars(t || NOTEAM)}">${inner}</span>`;
   }
 
@@ -364,7 +365,7 @@
     const t = c.T[x.team_id] || NOTEAM;
     const p = c.P[x.player_id];
     const head = photo(p, "photo_head");
-    const pic = head ? `<img class="photo" src="${esc(head)}" alt="${esc(x.name)}">`
+    const pic = head ? `<img class="photo ${ld(head)}" src="${esc(head)}" alt="${esc(x.name)}">${ghost("right:5%;width:48%", true)}`
       : `${ghost("right:5%;width:48%")}${state.photos ? '<span class="soon">Fotka čoskoro</span>' : ""}`;
     return `<article class="pod"><div class="shard grad-160" aria-hidden="true" style="${vars(t)}"></div><div class="shard stripes" aria-hidden="true"></div>${pic}
       <span class="outline-num" style="font-size:64px">${x.pos}</span>
@@ -463,7 +464,8 @@
       .sort((a, b) => (b.r.captain - a.r.captain) || a.p.name.localeCompare(b.p.name, "sk"));
     const capt = rs.find((x) => x.r.captain);
     const full = capt ? photo(capt.p, "photo") : "";
-    const pic = full ? `<img class="capt" src="${esc(full)}" alt="${esc(`${capt.p.name}, kapitán tímu ${t.name}`)}" loading="lazy">` : ghost("right:8%;width:52%");
+    const pic = full ? `<img class="capt ${ld(full)}" src="${esc(full)}" alt="${esc(`${capt.p.name}, kapitán tímu ${t.name}`)}" loading="lazy">${ghost("right:8%;width:52%", true)}`
+      : ghost("right:8%;width:52%");
     const list = rs.map((x) => `<li>${avatar(x.p, t, true)}<span>${esc(x.p.name)}</span>${x.r.captain ? '<span class="cap" aria-label="kapitán">C</span>' : ""}</li>`).join("");
     return `<article class="team" style="${vars(t)}"><div class="team-top"><div class="fill shard" aria-hidden="true"></div><div class="fill stripes" aria-hidden="true"></div>
       <img class="logo" src="${esc(t.svg)}" alt="">${pic}<div class="shade" aria-hidden="true"></div>
@@ -733,7 +735,7 @@
     const rar = k.card ? k.card.rarity : "common";
     return `<a class="peek" href="hra/#dnes" style="${vars(t)};--r:${PEEK_RARITY[rar]}" aria-label="Hráč dňa: ${esc(k.p.name)}, dnešná modlitba ${esc(k.prayer)}">
       <div class="wrap peek-in"><span class="peek-shard" aria-hidden="true"></span>
-        <span class="peek-card${rar === "legendary" ? " gl" : ""}" aria-hidden="true"><span class="peek-face">${pic ? `<img class="ph" src="${esc(pic)}" alt="">` : `<img class="lg" src="${esc(t.svg)}" alt="">`}</span></span>
+        <span class="peek-card${rar === "legendary" ? " gl" : ""}" aria-hidden="true"><span class="peek-face">${pic ? `<img class="ph ${ld(pic)}" src="${esc(pic)}" alt="">${ghost("left:10%;width:80%", true)}` : `<img class="lg" src="${esc(t.svg)}" alt="">`}</span></span>
         <span class="peek-who"><small>Hráč dňa</small><b>${esc(k.p.name)}</b></span>
         <span class="peek-pr"><small>Dnešná modlitba</small><b>${esc(k.prayer)}</b></span>
         <span class="peek-go"><span>Pomodli sa</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>

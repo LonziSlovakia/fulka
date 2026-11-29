@@ -109,7 +109,7 @@
     const season = c.season ? c.season.short || c.season.name : "Nový tím";
     const art = c.kind === "team"
       ? `<img class="fc-art logo" src="${esc(c.anim ? t.gif : t.svg)}" alt="" loading="lazy">`
-      : pic ? `<img class="fc-art photo" src="${esc(pic)}" alt="" loading="lazy"><div class="fill fc-fade"></div>` : `<img class="fc-art mark" src="${esc(t.svg)}" alt="" loading="lazy">`;
+      : pic ? `<img class="fc-art photo ${Photos.ld(pic)}" src="${esc(pic)}" alt="" loading="lazy">${Photos.ghost("left:14%;width:72%", true)}<div class="fill fc-fade"></div>` : `<img class="fc-art mark" src="${esc(t.svg)}" alt="" loading="lazy">`;
     const top = c.kind === "player"
       ? `<span class="fc-pos">${c.rarity !== "common" ? `#${c.pos}` : ""}</span><img class="fc-team" src="${esc(t.svg)}" alt="">`
       : `<span class="fc-pos">${c.anim ? "★" : ""}</span>`;
