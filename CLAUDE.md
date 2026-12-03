@@ -11,7 +11,7 @@ Stav k 3. 12. 2026.
 - Kód v malých samostatných funkciách. Výpočty patria do `logic.js` (čisté funkcie + testy), vykresľovanie do `render.js` / `admin.js`.
 - Fotky a dáta patria do Supabase (bucket a tabuľky `fulka`), nie do repozitára.
 - SQL skripty (`supabase/N-nazov.sql`) iba pripravíš; Lonzi ich spustí v Supabase → SQL Editor. Povedz mu aj, ako to overiť.
-- **Keď sa zmení JS alebo CSS: `bash tools/verzia.sh`** (dá `?v=<čas>` do `index.html`, `tabula.html` a `hra/index.html`, aj pre `hra/cards.js`; admin a tabuľu `render.js` načíta s rovnakou verziou).
+- **Keď sa zmení JS alebo CSS: `bash tools/verzia.sh`** (dá `?v=<čas>` do `index.html`, `tabula.html`, `hra/index.html` a `api/index.html`, aj pre `hra/cards.js`; admin a tabuľu `render.js` načíta s rovnakou verziou).
   Dôvod: Cloudflare na `ful.upcba.sk` necháva prehliadač pamätať si JS/CSS 4 hodiny (HTML iba 10 min) – bez novej verzie Lonzi vidí starý admin.
 - Pred commitom: `node --test tests/*.test.js`; vizuálne zmeny over cez `tools/shot.js` (desktop 1440 aj mobil 390).
 - **Commit + push na `main` hneď po otestovaní je OK** (Lonzi to tak chce) a potom over nasadenie (nižšie).
@@ -51,7 +51,8 @@ Stav k 3. 12. 2026.
 | `tabula.html` | druhá obrazovka (bez prihlásenia a bez databázy, číta iba `localStorage`; `F` / dvojklik = celá obrazovka) |
 | `styles.css` | vzhľad webu, tokeny ako CSS premenné, tímové farby cez `--c --d --ink`, layout cez container queries |
 | `hra/` | **Hra** `ful.upcba.sk/hra/` (v menu webu „Hráč dňa“): `index.html`, `cards.js` (čisté funkcie kariet, testované), `hra.js` (vykreslenie, balík, modlitby), `hra.css` |
-| `tests/*.test.js` | `node --test tests/*.test.js` (107 testov: `logic` 53, `upece` 14, `board` 25, `hra` 15; `node --test tests/` na Node 22 nejde) |
+| `api/` | **Verejné API** `ful.upcba.sk/api/` (3. 12. 2026): `index.html`, `api.js` (návod, filtre, pri každej tabuľke stĺpce naživo + „Vyskúšať“), `api.css`, `tables.js` (popis tabuliek a stĺpcov + čisté funkcie, testované), `openapi.json` (robí ho `node tools/openapi.js`, ručne nemeniť) |
+| `tests/*.test.js` | `node --test tests/*.test.js` (111 testov: `logic` 53, `upece` 14, `board` 25, `hra` 15, `api` 4; `node --test tests/` na Node 22 nejde) |
 | `tools/` | lokálne testovanie v prehliadači (nižšie) |
 | `design/` | pôvodné návrhy webu a admina (predloha) |
 | `assets/logos` | SVG logá tímov, FUL, `upece.png`, `supabase.svg`, `ufl.svg` + `ufl-lesk.svg` (logo UFL obkreslené pre tajnú kartu, lesk = maska lesklých častí), `verbisti.svg` (zlaté logo verbistov pre tajnú kartu), `veniec.svg` (veniec za celú kolekciu) · `assets/anim` animované logá (WebP, bezstratovo z GIF) · `assets/gif` pôvodné GIF (zdroj pre `tools/webp-smooth.py`) |
@@ -214,6 +215,10 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
     `.page.hra` `overflow-x: clip`, `html` `scrollbar-gutter: stable` (otvorenie vrstvy neposunie stránku). Kontrola: max `scrollWidth` pri kolekcii = šírka okna.
   - **Vrstvy (balík, detail, zhrnutie, veniec) sa zmestia na výšku okna** – veľkosti cez `dvh` (Lonzi má Windows so zväčšením 150 % → okno ~1333×655). Test: `H=655 node tools/shot.js … 1333` (pevná výška, bez roztiahnutia).
   - Zmazaný hráč z DB z hry zmizne aj z kolekcie (ID v localStorage, ku ktorému karta už nie je, sa ignoruje).
+- **Verejné API `/api/` (Lonzi 3. 12. 2026: „povoľujeme ostatným čítať“):** dáta ligy už čítať smie každý (RLS + CORS Supabase), zálohy a roly nie (overené curl z cudzieho webu → 401).
+  Stránka iba popisuje a skúša to, čo už je verejné – nič v DB sa nemenilo. Stĺpce sa na stránke čítajú naživo (`select=*&limit=50`), takže nová štruktúra sa ukáže sama;
+  popis stĺpcov a príklady sú v `api/tables.js` (pri novom stĺpci/tabuľke doplniť tam a spustiť `node tools/openapi.js` → `api/openapi.json`). Vlastné, nie Swagger UI (bez cudzej knižnice, dizajn webu); Swagger Editor je iba odkaz.
+  Supabase vlastný OpenAPI (`/rest/v1/`) chce tajný kľúč (a ukázal by aj tabuľky `laura`) – nepoužívať. Na webe na `/api/` zatiaľ nikde nevedie odkaz.
 - **Demo priečinok `demo/`** (od 20. 11. 2026): všetko demo/ukážkové patrí sem, aby sa dalo zmazať naraz (`git rm -r demo`).
   Na webe iba cez priamu adresu (nikde neodkazované, `noindex`). **https://ful.upcba.sk/demo/ants/** – návrhy loga Kuchynka Ants (PNG + WebP: 1–14 a `9-old`/`10-old`; 13–14 = 12 skrátená na 2,25 s ako ostatné tímy (2,1–2,4 s; 12 má 3,65 s): 13 kratšie pauzy 400/300 ms pri 50 ms/snímku, 14 tempo ostatných 40 ms/snímku + pauzy 600/410 ms (`tools/webp-timing.py`, bez prekódovania); na webe (v DB) je **14** (Lonzi nahral 26. 11.); 11–12 = 9–10 s o kúsok dlhšou oranžovou stopkou predného tykadla (úzky pásik `STALK_POLY` orezaný `HEAD11` = HEAD9 + `STALK_EXT` 21), čierna linka hlavy ako v 9–10; 9–10 = 7–8 s tými istými tykadlami posunutými dozadu na temeno a zväčšenými, `MV9` v `zdroj.html`, bez čierneho fľaku medzi tykadlami – výrezy `ant9f`/`ant9b`, hlava pred predným tykadlom – orez `HEAD9`; old = predošlá 9/10 bez orezu po hlave).
   Zdroje a nástroje loga (kresba `zdroj.html`, vektory z predlohy, `logo-render.js`, `trace-logo.py`) sú **iba lokálne na vetve `demo-ants`** (nepushovať).

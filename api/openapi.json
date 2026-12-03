@@ -1,0 +1,1318 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "FULka – verejné dáta",
+    "version": "1",
+    "description": "Iba čítanie: sezóny, tímy, hráči, súpisky, zápasy a góly florbalovej ligy FULka. Návod a skúšanie: https://ful.upcba.sk/api/\n\nKľúč (verejný) do hlavičky apikey: sb_publishable_Z7x71TnM4mW0G_xrniGZsQ_PVCtIjwM\n\nŠtruktúra sa môže zmeniť – aktuálne stĺpce sú vždy na https://ful.upcba.sk/api/."
+  },
+  "servers": [
+    {
+      "url": "https://anovkowkucidkutwghzx.supabase.co/rest/v1"
+    }
+  ],
+  "security": [
+    {
+      "apikey": []
+    }
+  ],
+  "paths": {
+    "/fulka_seasons": {
+      "get": {
+        "tags": [
+          "Sezóny"
+        ],
+        "summary": "Sezóny",
+        "description": "Sezóny ligy od najnovšej. Naraz prebieha najviac jedna (state = live).\n\nPríklad: ?select=id,name,state,start_date&order=sort.desc",
+        "parameters": [
+          {
+            "name": "select",
+            "in": "query",
+            "description": "stĺpce oddelené čiarkou, napr. id,name; vnorené tabuľky cez cudzí kľúč, napr. home:fulka_teams!home_id(name)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "zoradenie, napr. name alebo starts_at.desc",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "najviac riadkov",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "preskočiť riadkov",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – skratka sezóny, napr. z26",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – celý názov",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "short",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – krátky názov",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – stav: soon = pripravujeme, live = prebieha, done = skončená",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "seed_mode",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – semifinále: auto = podľa tabuľky, manual = ručne",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – poradie (väčšie = novšia sezóna)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "created_at",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – čas vytvorenia / poslednej zmeny (UTC)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "updated_at",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – čas vytvorenia / poslednej zmeny (UTC)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "signup_date",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – začiatok prihlasovania",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "draft_date",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – draft tímov",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – prvý zápas",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "riadky tabuľky",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/fulka_seasons"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fulka_teams": {
+      "get": {
+        "tags": [
+          "Tímy"
+        ],
+        "summary": "Tímy",
+        "description": "Všetky tímy aj s farbami a logami (aj tie, ktoré ešte nehrali). Cesta loga je od https://ful.upcba.sk/.\n\nPríklad: ?select=id,venue,name,color,logo&order=name",
+        "parameters": [
+          {
+            "name": "select",
+            "in": "query",
+            "description": "stĺpce oddelené čiarkou, napr. id,name; vnorené tabuľky cez cudzí kľúč, napr. home:fulka_teams!home_id(name)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "zoradenie, napr. name alebo starts_at.desc",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "najviac riadkov",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "preskočiť riadkov",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – skratka tímu, napr. gia",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – názov, napr. Giants",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "venue",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – miesto (prvá časť názvu), napr. Veľká sála",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "abbr",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – trojpísmenová skratka",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "color",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – hlavná farba",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "color_dark",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – tmavší odtieň",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ink",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – farba textu na hlavnej farbe",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "logo",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – logo (cesta od https://ful.upcba.sk/ alebo URL)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "logo_anim",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – animované logo WebP (cesta od https://ful.upcba.sk/)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "created_at",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – čas vytvorenia / poslednej zmeny (UTC)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "updated_at",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – čas vytvorenia / poslednej zmeny (UTC)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "riadky tabuľky",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/fulka_teams"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fulka_season_teams": {
+      "get": {
+        "tags": [
+          "Tímy v sezóne"
+        ],
+        "summary": "Tímy v sezóne",
+        "description": "Ktoré tímy hrajú v ktorej sezóne.\n\nPríklad: ?select=season_id,team_id&season_id=eq.z26",
+        "parameters": [
+          {
+            "name": "select",
+            "in": "query",
+            "description": "stĺpce oddelené čiarkou, napr. id,name; vnorené tabuľky cez cudzí kľúč, napr. home:fulka_teams!home_id(name)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "zoradenie, napr. name alebo starts_at.desc",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "najviac riadkov",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "preskočiť riadkov",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "season_id",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – sezóna (fulka_seasons.id)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – tím (fulka_teams.id)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "riadky tabuľky",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/fulka_season_teams"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fulka_players": {
+      "get": {
+        "tags": [
+          "Hráči"
+        ],
+        "summary": "Hráči",
+        "description": "Všetci hráči. Fotka je cesta v úložisku – celá adresa v časti Fotky a logá.\n\nPríklad: ?select=id,name,photo_face&order=name",
+        "parameters": [
+          {
+            "name": "select",
+            "in": "query",
+            "description": "stĺpce oddelené čiarkou, napr. id,name; vnorené tabuľky cez cudzí kľúč, napr. home:fulka_teams!home_id(name)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "zoradenie, napr. name alebo starts_at.desc",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "najviac riadkov",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "preskočiť riadkov",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – id hráča, napr. p-stefanak-jakub",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – meno",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "photo",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – celá postava, priehľadné pozadie (cesta v úložisku, prázdne = bez fotky)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "photo_head",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – výrez hlavy a pliec",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "photo_face",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – malý štvorec (avatar)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "created_at",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – čas vytvorenia / poslednej zmeny (UTC)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "updated_at",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – čas vytvorenia / poslednej zmeny (UTC)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "riadky tabuľky",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/fulka_players"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fulka_roster": {
+      "get": {
+        "tags": [
+          "Súpisky"
+        ],
+        "summary": "Súpisky",
+        "description": "Hráč v sezóne patrí do jedného tímu; každý tím má najviac jedného kapitána.\n\nPríklad: ?select=team_id,number,captain,player:fulka_players(name)&season_id=eq.z26&order=team_id",
+        "parameters": [
+          {
+            "name": "select",
+            "in": "query",
+            "description": "stĺpce oddelené čiarkou, napr. id,name; vnorené tabuľky cez cudzí kľúč, napr. home:fulka_teams!home_id(name)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "zoradenie, napr. name alebo starts_at.desc",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "najviac riadkov",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "preskočiť riadkov",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "season_id",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – sezóna",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "player_id",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – hráč (fulka_players.id)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – tím",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "captain",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – kapitán",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "number",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – číslo dresu",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "riadky tabuľky",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/fulka_roster"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fulka_matches": {
+      "get": {
+        "tags": [
+          "Zápasy"
+        ],
+        "summary": "Zápasy",
+        "description": "Rozpis a stav zápasov. Výsledok sa ráta z gólov (fulka_goals). Časy sú v UTC.\n\nPríklad: ?select=id,starts_at,status,home:fulka_teams!home_id(name),away:fulka_teams!away_id(name)&season_id=eq.z26&order=starts_at",
+        "parameters": [
+          {
+            "name": "select",
+            "in": "query",
+            "description": "stĺpce oddelené čiarkou, napr. id,name; vnorené tabuľky cez cudzí kľúč, napr. home:fulka_teams!home_id(name)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "zoradenie, napr. name alebo starts_at.desc",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "najviac riadkov",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "preskočiť riadkov",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – id zápasu, napr. z26-01, z26-sf1",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "season_id",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – sezóna",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – fáza: R = základná časť, SF1/SF2 = semifinále, B3 = o 3. miesto, F = finále",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "round",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – kolo (základná časť)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "home_id",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – domáci tím (prázdne = playoff, tímy ešte nie sú isté)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "away_id",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – hostia",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "window_from",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – týždeň, keď sa má hrať – od",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "window_to",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – týždeň – do",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "starts_at",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – presný termín (prázdne = termín sa hľadá)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orig_starts_at",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – pôvodný termín pri presune",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "moved",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – presunutý zápas",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – plan = neodohraný, done = odohraný",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "note",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – poznámka",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "created_at",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – čas vytvorenia / poslednej zmeny (UTC)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "updated_at",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – čas vytvorenia / poslednej zmeny (UTC)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "riadky tabuľky",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/fulka_matches"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fulka_goals": {
+      "get": {
+        "tags": [
+          "Góly"
+        ],
+        "summary": "Góly",
+        "description": "Góly zápasov v poradí. Skóre = počet gólov strany h (domáci) a a (hostia).\n\nPríklad: ?select=match_id,seq,side,scorer:fulka_players!scorer_id(name)&match_id=eq.z26-01&order=seq",
+        "parameters": [
+          {
+            "name": "select",
+            "in": "query",
+            "description": "stĺpce oddelené čiarkou, napr. id,name; vnorené tabuľky cez cudzí kľúč, napr. home:fulka_teams!home_id(name)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "zoradenie, napr. name alebo starts_at.desc",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "najviac riadkov",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "preskočiť riadkov",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – id gólu",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "match_id",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – zápas (fulka_matches.id)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "seq",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – poradie gólu v zápase",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "side",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – h = domáci, a = hostia",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scorer_id",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – strelec (prázdne = neznámy)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assist_id",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – asistencia (prázdne = bez)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "created_at",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – čas vytvorenia / poslednej zmeny (UTC)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "updated_at",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – čas vytvorenia / poslednej zmeny (UTC)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "riadky tabuľky",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/fulka_goals"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fulka_settings": {
+      "get": {
+        "tags": [
+          "Nastavenia"
+        ],
+        "summary": "Nastavenia",
+        "description": "Nastavenia webu (bodovanie, poradie kritérií v tabuľke…) ako jeden JSON.\n\nPríklad: ?select=data",
+        "parameters": [
+          {
+            "name": "select",
+            "in": "query",
+            "description": "stĺpce oddelené čiarkou, napr. id,name; vnorené tabuľky cez cudzí kľúč, napr. home:fulka_teams!home_id(name)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "zoradenie, napr. name alebo starts_at.desc",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "najviac riadkov",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "preskočiť riadkov",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – vždy 1",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "data",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – nastavenia (JSON objekt)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "updated_at",
+            "in": "query",
+            "description": "filter, napr. eq.hodnota, neq., gt., lt., in.(a,b), is.null – čas vytvorenia / poslednej zmeny (UTC)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "riadky tabuľky",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/fulka_settings"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "fulka_seasons": {
+        "type": "object",
+        "description": "Sezóny ligy od najnovšej. Naraz prebieha najviac jedna (state = live).",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "skratka sezóny, napr. z26"
+          },
+          "name": {
+            "type": "string",
+            "description": "celý názov"
+          },
+          "short": {
+            "type": "string",
+            "description": "krátky názov"
+          },
+          "state": {
+            "type": "string",
+            "description": "stav: soon = pripravujeme, live = prebieha, done = skončená"
+          },
+          "seed_mode": {
+            "type": "string",
+            "description": "semifinále: auto = podľa tabuľky, manual = ručne"
+          },
+          "sort": {
+            "type": "integer",
+            "description": "poradie (väčšie = novšia sezóna)"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "čas vytvorenia / poslednej zmeny (UTC)"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "čas vytvorenia / poslednej zmeny (UTC)"
+          },
+          "signup_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "začiatok prihlasovania"
+          },
+          "draft_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "draft tímov"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "prvý zápas"
+          }
+        }
+      },
+      "fulka_teams": {
+        "type": "object",
+        "description": "Všetky tímy aj s farbami a logami (aj tie, ktoré ešte nehrali). Cesta loga je od https://ful.upcba.sk/.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "skratka tímu, napr. gia"
+          },
+          "name": {
+            "type": "string",
+            "description": "názov, napr. Giants"
+          },
+          "venue": {
+            "type": "string",
+            "description": "miesto (prvá časť názvu), napr. Veľká sála"
+          },
+          "abbr": {
+            "type": "string",
+            "description": "trojpísmenová skratka"
+          },
+          "color": {
+            "type": "string",
+            "description": "hlavná farba"
+          },
+          "color_dark": {
+            "type": "string",
+            "description": "tmavší odtieň"
+          },
+          "ink": {
+            "type": "string",
+            "description": "farba textu na hlavnej farbe"
+          },
+          "logo": {
+            "type": "string",
+            "description": "logo (cesta od https://ful.upcba.sk/ alebo URL)"
+          },
+          "logo_anim": {
+            "type": "string",
+            "description": "animované logo WebP (cesta od https://ful.upcba.sk/)"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "čas vytvorenia / poslednej zmeny (UTC)"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "čas vytvorenia / poslednej zmeny (UTC)"
+          }
+        }
+      },
+      "fulka_season_teams": {
+        "type": "object",
+        "description": "Ktoré tímy hrajú v ktorej sezóne.",
+        "properties": {
+          "season_id": {
+            "type": "string",
+            "description": "sezóna (fulka_seasons.id)"
+          },
+          "team_id": {
+            "type": "string",
+            "description": "tím (fulka_teams.id)"
+          }
+        }
+      },
+      "fulka_players": {
+        "type": "object",
+        "description": "Všetci hráči. Fotka je cesta v úložisku – celá adresa v časti Fotky a logá.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "id hráča, napr. p-stefanak-jakub"
+          },
+          "name": {
+            "type": "string",
+            "description": "meno"
+          },
+          "photo": {
+            "type": "string",
+            "description": "celá postava, priehľadné pozadie (cesta v úložisku, prázdne = bez fotky)"
+          },
+          "photo_head": {
+            "type": "string",
+            "description": "výrez hlavy a pliec"
+          },
+          "photo_face": {
+            "type": "string",
+            "description": "malý štvorec (avatar)"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "čas vytvorenia / poslednej zmeny (UTC)"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "čas vytvorenia / poslednej zmeny (UTC)"
+          }
+        }
+      },
+      "fulka_roster": {
+        "type": "object",
+        "description": "Hráč v sezóne patrí do jedného tímu; každý tím má najviac jedného kapitána.",
+        "properties": {
+          "season_id": {
+            "type": "string",
+            "description": "sezóna"
+          },
+          "player_id": {
+            "type": "string",
+            "description": "hráč (fulka_players.id)"
+          },
+          "team_id": {
+            "type": "string",
+            "description": "tím"
+          },
+          "captain": {
+            "type": "boolean",
+            "description": "kapitán"
+          },
+          "number": {
+            "type": "string",
+            "nullable": true,
+            "description": "číslo dresu"
+          }
+        }
+      },
+      "fulka_matches": {
+        "type": "object",
+        "description": "Rozpis a stav zápasov. Výsledok sa ráta z gólov (fulka_goals). Časy sú v UTC.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "id zápasu, napr. z26-01, z26-sf1"
+          },
+          "season_id": {
+            "type": "string",
+            "description": "sezóna"
+          },
+          "stage": {
+            "type": "string",
+            "description": "fáza: R = základná časť, SF1/SF2 = semifinále, B3 = o 3. miesto, F = finále"
+          },
+          "round": {
+            "type": "integer",
+            "nullable": true,
+            "description": "kolo (základná časť)"
+          },
+          "home_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "domáci tím (prázdne = playoff, tímy ešte nie sú isté)"
+          },
+          "away_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "hostia"
+          },
+          "window_from": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "týždeň, keď sa má hrať – od"
+          },
+          "window_to": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "týždeň – do"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "presný termín (prázdne = termín sa hľadá)"
+          },
+          "orig_starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "pôvodný termín pri presune"
+          },
+          "moved": {
+            "type": "boolean",
+            "description": "presunutý zápas"
+          },
+          "status": {
+            "type": "string",
+            "description": "plan = neodohraný, done = odohraný"
+          },
+          "note": {
+            "type": "string",
+            "description": "poznámka"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "čas vytvorenia / poslednej zmeny (UTC)"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "čas vytvorenia / poslednej zmeny (UTC)"
+          }
+        }
+      },
+      "fulka_goals": {
+        "type": "object",
+        "description": "Góly zápasov v poradí. Skóre = počet gólov strany h (domáci) a a (hostia).",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "id gólu"
+          },
+          "match_id": {
+            "type": "string",
+            "description": "zápas (fulka_matches.id)"
+          },
+          "seq": {
+            "type": "integer",
+            "description": "poradie gólu v zápase"
+          },
+          "side": {
+            "type": "string",
+            "description": "h = domáci, a = hostia"
+          },
+          "scorer_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "strelec (prázdne = neznámy)"
+          },
+          "assist_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "asistencia (prázdne = bez)"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "čas vytvorenia / poslednej zmeny (UTC)"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "čas vytvorenia / poslednej zmeny (UTC)"
+          }
+        }
+      },
+      "fulka_settings": {
+        "type": "object",
+        "description": "Nastavenia webu (bodovanie, poradie kritérií v tabuľke…) ako jeden JSON.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "vždy 1"
+          },
+          "data": {
+            "type": "object",
+            "description": "nastavenia (JSON objekt)"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "čas vytvorenia / poslednej zmeny (UTC)"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "apikey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "apikey"
+      }
+    }
+  }
+}

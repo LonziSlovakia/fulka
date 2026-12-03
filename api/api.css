@@ -1,0 +1,57 @@
+/* Stránka /api/ (návod na verejné dáta); základ (hlavička, sekcie, päta, tlačidlá) je zo styles.css */
+.page.api { overflow-x: clip; }
+.api code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: 0.9em; color: var(--fg); }
+.api-intro h1 { margin: 18px 0 16px; font-family: var(--fc); font-weight: 900; font-size: clamp(56px, 9cqi, 120px); line-height: 0.85; text-transform: uppercase; transform: skewX(-8deg); }
+.api-lead { max-width: 760px; margin: 0 0 16px; color: var(--fg-2); font-size: 18px; }
+.api-notes { max-width: 760px; margin: 0; padding-left: 20px; color: var(--fg-2); }
+.api-notes li { margin: 6px 0; }
+.api-small { margin: 10px 0 0; color: var(--fg-3); font-size: 14px; }
+.api-small a, .sec-hint a { color: inherit; }
+.api-h3, .api-box h3 { margin: 28px 0 10px; font-family: var(--fc); font-weight: 800; font-size: 24px; letter-spacing: 0.02em; text-transform: uppercase; }
+.api-box h3 { margin-top: 0; }
+.api-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.api-box { padding: 18px; background: var(--card); border: 1px solid var(--line-2); }
+.api-box p { margin: 10px 0 0; color: var(--fg-3); font-size: 14px; }
+.api-code { margin: 0; padding: 14px 16px; background: var(--card-2); border: 1px solid var(--line-2); overflow-x: auto; white-space: pre; font-size: 14px; line-height: 1.5; }
+.api-copy { margin-top: 8px; min-height: 32px; padding: 0 12px; background: transparent; border: 1px solid var(--line-3); color: var(--fg-2); font: inherit; font-size: 13px; cursor: pointer; }
+.api-copy:hover { color: var(--fg); border-color: var(--fg); }
+.api-table-wrap { overflow-x: auto; }
+.api-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.api-table th { padding: 8px 12px; text-align: left; color: var(--fg-3); font-family: var(--fc); font-weight: 800; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; border-bottom: 1px solid var(--line-3); }
+.api-table td { padding: 8px 12px; vertical-align: top; color: var(--fg-2); border-bottom: 1px solid var(--line); }
+.api-table td:first-child { white-space: nowrap; }
+.api-type { color: var(--teal, #00a8b5); white-space: nowrap; font-size: 14px; }
+.api-cards { display: grid; gap: 20px; }
+.api-card { min-width: 0; padding: 20px; background: var(--card); border: 1px solid var(--line-2); }
+.api-card > p { margin: 8px 0 14px; color: var(--fg-2); }
+.api-card-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; }
+.api-card-head h3 { margin: 0; font-family: var(--fc); font-weight: 900; font-size: 32px; text-transform: uppercase; transform: skewX(-8deg); }
+.api-card-head code { color: var(--fg-3); }
+.api-try { display: flex; align-items: stretch; gap: 10px; margin-top: 16px; }
+.api-try label { flex: 1; min-width: 0; display: flex; align-items: center; background: var(--card-2); border: 1px solid var(--line-3); }
+.api-try label:focus-within { border-color: var(--fg); }
+.api-try span { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; padding-left: 12px; color: var(--fg-4); font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+.api-try input { flex: 1; min-width: 0; min-height: 42px; padding: 0 12px 0 2px; background: transparent; border: 0; outline: 0; color: var(--fg); font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
+.api-try .btn-white { flex: none; }
+.api-out { margin-top: 12px; }
+.api-out .api-code { max-height: 420px; overflow: auto; }
+.api-status { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 8px; font-size: 14px; color: var(--fg-3); }
+.api-status .api-copy { margin: 0; }
+.api-status.ok::before, .api-status.err::before { content: ""; width: 10px; height: 10px; background: var(--live); }
+.api-status.err::before { background: #ff5a5a; }
+.api-links { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
+.api-links .btn-white { display: inline-flex; align-items: center; text-decoration: none; }
+.api-link { color: var(--fg); font-weight: 600; }
+.api .foot { margin-top: 96px; }
+@media (max-width: 600px) {
+  .api-card { padding: 16px 14px; }
+  /* tabuľky na mobile: riadok = názov + typ hore, popis pod nimi na celú šírku */
+  .api-table thead { display: none; }
+  .api-table tr { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .api-table td { padding: 0; border: 0; }
+  .api-table td:last-child { grid-column: 1 / -1; }
+  .api-table td:first-child { white-space: normal; overflow-wrap: anywhere; }
+  .api-try { flex-direction: column; }
+  .api-try span { display: none; }
+  .api-try input { padding-left: 12px; }
+}
