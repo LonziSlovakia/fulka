@@ -405,6 +405,9 @@ img.ld.err ~ .skel { animation: none; }
 .foot-in { padding-top: 28px; padding-bottom: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; font-size: 13px; color: var(--fg-2); }
 .foot-in img { width: 36px; height: 36px; }
 .foot-in .t { font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.foot-in .dev { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--fg-2); font-weight: 700; text-decoration: none; } /* odkaz na /api/ */
+.foot-in .dev:hover { color: var(--fg); }
+.foot-in .dev + .admin { margin-left: 0; }
 .foot-in .admin { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--fg); font-weight: 700; text-decoration: none; }
 .main { padding-bottom: 72px; }
 .msg { padding: 80px var(--pad); text-align: center; color: var(--fg-2); }

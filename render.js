@@ -685,6 +685,7 @@
         <span><b>UPeCe Bratislava</b>Vybudované s pomocou Univerzitného pastoračného centra sv. Jozefa Freinademetza v Bratislave</span></a>
       <a class="credit" href="https://supabase.com/" target="_blank" rel="noopener"><img src="assets/logos/supabase.svg" alt="Supabase">
         <span><b>Supabase</b>Dáta, fotky a prihlásenie bežia na Supabase</span></a></span>
+      <a class="dev" href="api/"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Dáta pre vývojárov</a>
       <a class="admin" href="?edit"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="1"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Admin</a>
     </div></footer>`;
   }

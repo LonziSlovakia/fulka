@@ -218,7 +218,7 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
 - **Verejné API `/api/` (Lonzi 3. 12. 2026: „povoľujeme ostatným čítať“):** dáta ligy už čítať smie každý (RLS + CORS Supabase), zálohy a roly nie (overené curl z cudzieho webu → 401).
   Stránka iba popisuje a skúša to, čo už je verejné – nič v DB sa nemenilo. Stĺpce sa na stránke čítajú naživo (`select=*&limit=50`), takže nová štruktúra sa ukáže sama;
   popis stĺpcov a príklady sú v `api/tables.js` (pri novom stĺpci/tabuľke doplniť tam a spustiť `node tools/openapi.js` → `api/openapi.json`). Vlastné, nie Swagger UI (bez cudzej knižnice, dizajn webu); Swagger Editor je iba odkaz.
-  Supabase vlastný OpenAPI (`/rest/v1/`) chce tajný kľúč (a ukázal by aj tabuľky `laura`) – nepoužívať. Na webe na `/api/` zatiaľ nikde nevedie odkaz.
+  Supabase vlastný OpenAPI (`/rest/v1/`) chce tajný kľúč (a ukázal by aj tabuľky `laura`) – nepoužívať. Odkaz „Dáta pre vývojárov“ je v päte webu vedľa Admin (Lonzi 3. 12.).
 - **Demo priečinok `demo/`** (od 20. 11. 2026): všetko demo/ukážkové patrí sem, aby sa dalo zmazať naraz (`git rm -r demo`).
   Na webe iba cez priamu adresu (nikde neodkazované, `noindex`). **https://ful.upcba.sk/demo/ants/** – návrhy loga Kuchynka Ants (PNG + WebP: 1–14 a `9-old`/`10-old`; 13–14 = 12 skrátená na 2,25 s ako ostatné tímy (2,1–2,4 s; 12 má 3,65 s): 13 kratšie pauzy 400/300 ms pri 50 ms/snímku, 14 tempo ostatných 40 ms/snímku + pauzy 600/410 ms (`tools/webp-timing.py`, bez prekódovania); na webe (v DB) je **14** (Lonzi nahral 26. 11.); 11–12 = 9–10 s o kúsok dlhšou oranžovou stopkou predného tykadla (úzky pásik `STALK_POLY` orezaný `HEAD11` = HEAD9 + `STALK_EXT` 21), čierna linka hlavy ako v 9–10; 9–10 = 7–8 s tými istými tykadlami posunutými dozadu na temeno a zväčšenými, `MV9` v `zdroj.html`, bez čierneho fľaku medzi tykadlami – výrezy `ant9f`/`ant9b`, hlava pred predným tykadlom – orez `HEAD9`; old = predošlá 9/10 bez orezu po hlave).
   Zdroje a nástroje loga (kresba `zdroj.html`, vektory z predlohy, `logo-render.js`, `trace-logo.py`) sú **iba lokálne na vetve `demo-ants`** (nepushovať).
@@ -243,7 +243,7 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
   fotka alebo logo tímu, podklad vo farbe tímu končí za kartou), „Hráč dňa“ + meno, „Dnešná modlitba“ + názov, „Pomodli sa →“; celý je odkaz na `hra/#dnes`. Na mobile: karta | meno a pod ním modlitba | šípka.
   Zmizne po **`peekViews`** otvoreniach webu za deň (admin → Nastavenia, za „Z UPeCe“; **0 = nikdy, predvolené** – Lonzi 26. 11.; počítadlo localStorage `fulka-hra-pasik` = `{ d, n }`, `L.peekVisible`). Hráč, karta a modlitba sa rátajú z `hra/cards.js` (načíta ho `index.html`) → rovnaké ako v hre.
 - Menu: všetky odkazy sivé, biele iba pri prejdení myšou – aj „Hráč dňa“ (predtým bol stále biely; Lonzi 26. 11. chcel ako ostatné).
-- Päta: odkaz na UPeCe Bratislava (upcba.sk, biele logo) a Supabase (supabase.com, „Dáta, fotky a prihlásenie bežia na Supabase“).
+- Päta: odkaz na UPeCe Bratislava (upcba.sk, biele logo) a Supabase (supabase.com, „Dáta, fotky a prihlásenie bežia na Supabase“); vpravo „Dáta pre vývojárov“ (`/api/`) a Admin.
 
 ## Ako testovať (bez zápisu do databázy)
 
