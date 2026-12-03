@@ -455,7 +455,9 @@ img.ld.err ~ .skel { animation: none; }
 .up { padding: 64px 0 88px; border-top: 1px dashed var(--line-2); }
 .up-kick { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; font-size: 13px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--fg-4); }
 .up-kick::before { content: ""; width: 28px; height: 2px; background: var(--teal); }
-.up-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; align-items: start; }
+.up-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); grid-template-rows: auto 1fr; gap: 20px; align-items: start; }
+/* kalendár je najdlhší → cez dva riadky; pri dvoch stĺpcoch je tak ponuka hneď pod podporou, nie až pod kalendárom (Lonzi 3. 12.) */
+.up-cal { grid-row: span 2; }
 .up-card { position: relative; overflow: hidden; background: var(--card); border: 1px solid var(--line); }
 .up-chip { position: relative; display: inline-block; margin: 18px 18px 0; padding: 3px 12px; background: var(--teal); color: var(--bg); font-family: var(--fc); font-weight: 800;
   font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; transform: skewX(-10deg); }

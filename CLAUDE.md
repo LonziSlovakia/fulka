@@ -101,7 +101,7 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
   sa dá upraviť („Upraviť tím“) a tlačidlom „Pridať do sezóny …“ pridať (súpiska patrí k sezóne). Vyžiadal Lonzi 20. 11. 2026 – tím odobratý zo všetkých sezón sa inak nedal upraviť.
 - Tlačidlo „hore“: plávajúce vpravo dole (biely štvorec so šípkou, zrezaný roh), ukáže sa po odscrollovaní o 400 px, iba na verejnom webe (nie v `?edit`).
   Je mimo `.page`, lebo `container-type` by inak bral `position: fixed` voči kontajneru.
-- **Sekcia „Z UPeCe“** (nad pätou, podľa návrhu z Claude Design, ktorý Lonzi poslal iba ako screenshot): tri stĺpce podpora → kalendár → ponuka, na úzkej obrazovke pod sebou.
+- **Sekcia „Z UPeCe“** (nad pätou, podľa návrhu z Claude Design, ktorý Lonzi poslal iba ako screenshot): tri stĺpce podpora → kalendár → ponuka, na úzkej obrazovke pod sebou. Pri dvoch stĺpcoch je ponuka pod podporou (kalendár `grid-row: span 2`, nie medzera pod podporou; Lonzi 3. 12.).
   - Podpora: logo `assets/logos/upece-512.png` (z upcba.sk, čierne na bielom → na webe `invert` + `mix-blend-mode: screen`), „Zisti viac“ → upcba.sk.
   - Kalendár naživo z WordPress REST API upcba.sk (CORS povolený): posledné 2 príspevky kategórie **Oznamy (174)**, z tabuľky
     `td.day/.liturgy/.mass/.events` sa skladá program na **najbližších 20 dní** od dnes (`U.DAYS`): 10 riadkov a pod nimi „＋ Celý program na 20 dní (N)“ rozbalí všetky, „−“ zbalí (ako Všetci hráči; `state.upAll`; Lonzi 29. 11.), nadpis „Čo sa najbližšie deje v UPeCe“.
