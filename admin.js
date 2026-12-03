@@ -599,12 +599,19 @@
   const backBtn = (act, label) => (mobile() ? `<button type="button" class="a-back" data-a="${act}" aria-label="${label}">${icon.back}</button>` : "");
   const logo = (t, size) => (t ? `<img src="${esc(t.svg)}" alt=""${size ? ` style="width:${size}px;height:${size}px"` : ""}>` : '<span class="blank" aria-hidden="true"></span>');
 
+  // rola prihláseného v hlavičke: Vlastník (admin + zálohy) alebo Admin; kým sa roly načítavajú (alebo ich DB nepozná), „Admin“
+  function roleBadge(user) {
+    const owner = Array.isArray(S.roles) && S.roles.includes("owner");
+    const tip = `${user ? `${user.email} – ` : ""}${owner ? "vlastník: admin + zálohy" : "admin: úpravy ligy, bez záloh"}`;
+    return `<span class="a-badge" title="${esc(tip)}">${owner ? "Vlastník" : "Admin"}</span>`;
+  }
+
   function header(c) {
     const st = c.s ? STATE[c.s.state] : STATE.soon;
     const user = DB.user();
     return `<header class="a-top"><div class="wrap a-top-in">
       <a class="brand" href="./" aria-label="FULka — na hlavnú stránku webu"><img src="assets/logos/ful-mark-white.png" alt=""><span class="brand-name"><b>FULka</b><small>Florbalová Upece Liga</small></span></a>
-      <span class="a-badge">Admin</span>
+      ${roleBadge(user)}
       ${c.s ? `<span class="a-season">${sq(st)}${esc(c.s.name)}</span>` : ""}
       <span class="a-links">${user ? `<button type="button" class="a-link" data-a="logout" title="${esc(user.email)}">Odhlásiť</button>` : ""}
         <a class="a-link" href="./">${icon.back}Na web</a></span>

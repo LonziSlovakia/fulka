@@ -225,6 +225,7 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
 - **Roly (26. 11. 2026, `supabase/5-roly-vlastnik.sql`):** návštevník → admin (`public.admins` / `is_admin('fulka')`, spoločné s laura, nemeniť) → **vlastník** = admin s riadkom
   `fulka_roles (user_id, role = 'owner')`. Zálohy (zoznam, vytvorenie, mazanie, návrat, „Vrátiť späť“) smie iba vlastník – kontroluje to databáza (`fulka_is_owner()` vo funkciách a pravidlách),
   admin len skryje záložku (`DB.myRoles()` → `S.roles`, `canBackup()`; kým skript nebežal, rpc chýba → `null` → zálohy vidí každý admin ako predtým).
+  Rolu vidno v hlavičke admina: odznak **„Vlastník“ / „Admin“** (`roleBadge`, po prejdení myšou e-mail + čo rola smie; Lonzi 3. 12.). Test: po `mock-db.js` krok `Admin.state.roles=[]; Admin.render()`.
   Vlastník je Lonziho hlavný účet, druhý jeho účet je iba admin (Lonzi chcel, aby zálohy robil iba hlavný). E-maily nikdy do repozitára – vlastníka pridáva Lonzi v SQL Editore.
   Ďalšie roly do budúcna: pridať názov do `check` v skripte a v pravidlách použiť `fulka_has_role('…')`. Pozor: opätovné spustenie `3-zalohy.sql` vráti zálohy všetkým adminom → potom znova `5-…`.
   Test v admine: `tools/mock-db.js` má `DB.myRoles` (`window.__roles = []` = admin bez záloh, inak `["owner"]`).
