@@ -3,7 +3,7 @@
 Všeobecné pravidlá o Lonzim sú v `~/.claude/CLAUDE.md`. Tu je iba to, čo platí pre FULka.
 **Tento súbor udržiavaj živý:** po každej zmene, ktorá mení správanie alebo dohodu, ho uprav v tom istom commite.
 Neplatné veci zmaž, históriu nedumpuj. (Pôvodné zadanie `HANDOFF.md` je zmazané 20. 11. 2026 – všetko podstatné je tu a v kóde.)
-Stav k 21. 11. 2026.
+Stav k 3. 12. 2026.
 
 ## Pravidlá projektu
 
@@ -200,10 +200,14 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
     Simulácia: s výmenou je celá kolekcia priemerne za ~29 dní (s pomocou ~26) a výmen je ~40–110 → výmena je silná, keby bolo treba, prísnejšie = viac kariet za balík alebo 1 výmena denne.
     Kde: **tlačidlo iba v detaile karty v kolekcii** (Lonzi 26. 11.); karta s ≥ 6 kusmi má v kolekcii zlatý štítok počtu; v zhrnutí balíka je iba text vedľa „Do kolekcie“
     („Máš 6× … – v kolekcii (detail karty) môžeš 5 vymeniť za nový balík“), žiadne tlačidlo; pri dennom balíku nič.
-    Ladenie `?debug=vymena` je zmazané (26. 11., Lonzi: funguje).
+    **Upozornenie (3. 12.):** keď má hráč nejakú kartu ≥ 6×: „!“ (`.bang`) pri „Kolekcia“ v menu hry, zlatý pruh nad mriežkou kolekcie (`tradeNote`, ťuk = detail karty s výmenou) a karta má pulzujúci zlatý rám (`.cl-card.trade`).
+    Ladenie **`hra/?debug=vymena`**: 12 náhodných kariet, jedna 7× (iba v pamäti, do localStorage nič; výmena a balík fungujú, obnovenie = od začiatku).
+  - **Simulácia šancí:** `node tools/hra-sim.js [dni=20] [hráči=100000] [vymena=1|0]` (rovnaký `openPack` ako hra). 3. 12.: za 20 dní priemerne 4 legendary (3,7 rôznych), epic/rare/common takmer vždy celé, 30 % hráčov bez tajnej karty.
+    Lonziho stav po 13 dňoch (celé E/R/C, 1 legendary, 0 tajných) má ~8 % hráčov → smola, nie chyba; nič sa nemenilo.
   - Na mobile bez modrého prebliku pri ťuknutí (`-webkit-tap-highlight-color: transparent` na `.hra` a `.layer`).
-  - **Gyroskop (26. 11. 2026):** na dotykovom zariadení sa podľa náklonu telefónu (`deviceorientation`) hýbe **iba lesk** (legendary fólia, epic odlesk `.fc-sheen`, tajné karty), karta stojí (Lonzi nechcel nakláňanie karty; prst nakláňa iba bez gyroskopu).
-    „Rovno“ = ako telefón držíš (základ sa pomaly prispôsobí, ~2 s). Iba viditeľné karty (hráč dňa, `.vis` v kolekcii, karta vo vrstve), premenná `--hx` + trieda `tilting`.
+  - **Gyroskop (3. 12. 2026, predtým 26. 11. iba lesk – Lonzimu sa to nepáčilo):** na dotykovom zariadení sa podľa náklonu telefónu (`deviceorientation`) **nakláňa karta, do protismeru** (telefón doprava → karta doľava),
+    **lesk beží sám** ako na počítači (trieda `gyro` + `--rx/--ry`, nie `tilting`, ktorá lesk viaže na `--hx`). Prst nakláňa iba bez gyroskopu. Na počítači: lesk sám, myš nakláňa kartu a ťahá lesk.
+    „Rovno“ = ako telefón držíš (základ sa pomaly prispôsobí, ~2 s). Iba viditeľné karty (hráč dňa, `.vis` v kolekcii, karta vo vrstve).
     iPhone pýta povolenie „pohyb a orientácia“ pri prvom ťuknutí na stránke (Safari to inak nedovolí). Simulácia: `TOUCH=1 node tools/shot.js …` + `dispatchEvent(new DeviceOrientationEvent(…))`.
   - **Šírka stránky sa nesmie meniť:** `.fc-in` má `overflow: hidden` (odlesk `::before` inak počas animácie vytŕčal z kariet → stránka bola na chvíľu širšia, na mobile sa oddialila),
     `.page.hra` `overflow-x: clip`, `html` `scrollbar-gutter: stable` (otvorenie vrstvy neposunie stránku). Kontrola: max `scrollWidth` pri kolekcii = šírka okna.

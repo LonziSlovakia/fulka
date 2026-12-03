@@ -21,8 +21,8 @@ html { scrollbar-gutter: stable; }
 .fc-in { position: absolute; inset: 0; background: linear-gradient(150deg, #6a6a6a, #262626);
   clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
   overflow: hidden; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); } /* overflow: odlesk (::before) inak vytŕča mimo karty a mení šírku stránky */
-.fc.tilt .fc-in, .fc.tilting .fc-in { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
-.fc.tilting .fc-in { transition-duration: 0.08s; }
+.fc.tilt .fc-in, .fc.tilting .fc-in, .fc.gyro .fc-in { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.fc.tilting .fc-in, .fc.gyro .fc-in { transition-duration: 0.08s; } /* gyro = náklon telefónom, lesk pritom beží sám */
 .fc.r-rare .fc-in { background: linear-gradient(150deg, #5fe6ee, #006870); }
 .fc.r-epic .fc-in { background: linear-gradient(150deg, #dcb3ff, #5b1cb0); }
 /* Výkon (slabšie mobily): animuje sa iba transform a opacity – to robí grafický čip bez prekresľovania.
@@ -67,7 +67,7 @@ html { scrollbar-gutter: stable; }
 .fc-face::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(62deg, rgba(255, 255, 255, 0) 0 3cqi, rgba(255, 244, 200, 0.1) 3cqi 3.6cqi); opacity: 0; }
 .fc.r-legendary .fc-front::after { opacity: 1; } /* jemná trblietavá fólia (statická) */
 .fc.tilting .fc-holo { animation: none; transform: translateX(calc(var(--hx, 0) * 1%)); }
-/* epic: odlesk ide za náklonom (myš / gyroskop na mobile) ako pri legendary – stred karty = 100 %, náklon ho posúva po karte */
+/* epic: odlesk ide za náklonom myši ako pri legendary – stred karty = 100 %, náklon ho posúva po karte */
 .fc.tilting .fc-sheen { animation: none; transform: translateX(calc(100% + var(--hx, 0) * 2.6%)); transition: transform 0.08s linear; }
 @keyframes holo { from { transform: translateX(-30%); } to { transform: translateX(30%); } }
 .fc .sp { position: absolute; left: var(--x); top: var(--y); width: 5cqi; height: 5cqi; background: #fff; pointer-events: none;
@@ -257,6 +257,20 @@ html { scrollbar-gutter: stable; }
 .op.detail:has(.op-btns.trade) { --cw: min(340px, 74vw, calc((100dvh - 280px) * 5 / 7)); }
 @media (max-width: 600px) { .op.detail:has(.op-btns.trade) { --cw: min(340px, 74vw, calc((100dvh - 370px) * 5 / 7)); } .op-btns.trade .op-trade { text-align: center; } }
 .cnt.trade { background: var(--gold); } /* aspoň 6 kusov → dá sa vymeniť v detaile karty */
+/* upozornenie na výmenu (Lonzi 3. 12.): „!“ v menu a v pruhu nad kolekciou, karta s ≥ 6 kusmi má pulzujúci zlatý rám */
+.bang { display: inline-grid; place-items: center; width: 1.05em; height: 1.05em; margin-left: 6px; vertical-align: 0.08em; background: var(--gold); color: #111;
+  font-style: normal; font-weight: 900; font-size: 0.8em; line-height: 1; transform: skewX(-10deg); }
+.cl-trade { display: flex; align-items: center; gap: 12px; width: 100%; margin: -8px 0 22px; padding: 12px 16px; background: rgba(240, 193, 70, 0.12); border: 1px solid var(--gold);
+  color: var(--fg); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.cl-trade .bang { flex: none; margin: 0; font-size: 22px; }
+.cl-trade span { flex: 1; }
+.cl-trade b { color: var(--gold); }
+.cl-trade svg { flex: none; color: var(--gold); }
+.cl-card.trade .fc::before { content: ""; position: absolute; inset: -5px; background: var(--gold); pointer-events: none; will-change: opacity;
+  clip-path: polygon(0 0, calc(100% - var(--cut) - 2px) 0, 100% calc(var(--cut) + 2px), 100% 100%, calc(var(--cut) + 2px) 100%, 0 calc(100% - var(--cut) - 2px));
+  animation: ring 1.6s ease-in-out infinite; }
+@keyframes ring { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.cl-card.trade:not(.vis) .fc::before { animation-play-state: paused; }
 
 /* ---------- Úzka obrazovka ---------- */
 @container (max-width: 760px) {
@@ -278,7 +292,7 @@ html { scrollbar-gutter: stable; }
   .mini { width: 58px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .day-card, .fc-holo, .fc .sp, .fc-sheen, .pk-shine, .rays, .fc.r-legendary .fc-in::before, .fc[class*="tease-"], .fc[class*="tease-"]::before { animation: none; }
+  .day-card, .fc-holo, .fc .sp, .fc-sheen, .pk-shine, .rays, .fc.r-legendary .fc-in::before, .fc[class*="tease-"], .fc[class*="tease-"]::before, .cl-card.trade .fc::before { animation: none; }
 }
 .cl-bar.all { --r: var(--fg); }
 .fc-fade { background: linear-gradient(180deg, rgba(5, 5, 5, 0) 52%, rgba(5, 5, 5, 0.85) 100%); }

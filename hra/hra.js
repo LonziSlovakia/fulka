@@ -57,6 +57,9 @@
   const RNAME = Object.assign({ mythical: "Mythical" }, C.RARITY_NAME);
   // tajné karty (mythical): nikde sa nespomínajú, v kolekcii sú iba keď padli (hore ako prvé), nemenia počty
   const MYTHS = C.MYTHICALS; // FULka, UFLka, VERBISTI
+  /* ?debug=vymena = ladenie upozornenia na výmenu: kolekcia = pár náhodných kariet, jedna z nich 7× (iba v pamäti, do localStorage nič).
+     Výmena aj balík fungujú naostro, ale iba v pamäti. Obnovenie stránky = znova od začiatku. */
+  const DEBUG_VYMENA = new URLSearchParams(location.search).get("debug") === "vymena";
   const RLONG = { legendary: "Top 5 hráčov sezóny + trblietavé tímy s animovaným logom", epic: "6. – 10. hráč v kanadskom bodovaní",
     rare: "11. – 20. hráč v kanadskom bodovaní", common: "Ostatní hráči zo súpisky" };
 
@@ -70,9 +73,10 @@
   }
   const teamOf = (c) => S.T[c.team_id] || FUL;
   const owned = (id) => S.save.c[id] || 0;
-  const store = () => ls.set(KEY, S.save);
+  const store = () => { if (!DEBUG_VYMENA) ls.set(KEY, S.save); };
   const tradeable = () => C.tradeCard(S.cards.concat(MYTHS), S.save); // karta, ktorú má hráč aspoň 6× (alebo null)
   const canTrade = (id) => owned(id) > C.TRADE; // výmena 5 kusov za balík (v detaile karty), jeden ostane
+  const BANG = '<i class="bang" aria-hidden="true">!</i>'; // upozornenie: niektorú kartu máš aspoň 6× (menu, kolekcia)
 
   /* ---------- Karta ---------- */
   // trblietky na legendary (pozície sú v CSS cez --x/--y/--t)
@@ -136,7 +140,7 @@
     return `<header class="top"><div class="wrap top-in">
       <a class="brand${S.save.w ? " wreath" : ""}" href="../" aria-label="FULka – späť na web"><img src="../assets/logos/ful-mark-white.png" alt="">
         <span class="brand-name"><b>FULka</b><small>Hra · karty a modlitba</small></span></a>
-      <nav class="nav" aria-label="Hra"><a href="#dnes">Hráč dňa</a><a href="#balik">Balík</a><a href="#kolekcia">Kolekcia</a></nav></div></header>`;
+      <nav class="nav" aria-label="Hra"><a href="#dnes">Hráč dňa</a><a href="#balik">Balík</a><a href="#kolekcia">Kolekcia${tradeable() ? BANG : ""}</a></nav></div></header>`;
   }
   function footer() {
     return `<footer class="foot"><div class="wrap foot-in"><img src="../assets/logos/ful-mark-white.png" alt="">
@@ -206,6 +210,15 @@
         <div class="pk-side">${side}${odds()}</div></div></div></section>`;
   }
   /* ---------- Kolekcia ---------- */
+  // pruh nad kolekciou, keď má hráč nejakú kartu aspoň 6× – ťuk otvorí detail karty s tlačidlom výmeny
+  function tradeNote() {
+    const t = tradeable();
+    if (!t) return "";
+    const n = S.cards.concat(MYTHS).filter((c) => canTrade(c.id)).length;
+    const more = n > 1 ? ` (a ďalšie ${n - 1})` : "";
+    return `<button type="button" class="cl-trade" data-act="show" data-id="${esc(t.id)}">${BANG}
+      <span>Máš <b>${owned(t.id)}× ${esc(t.name)}</b>${more} – ${C.TRADE} kusov môžeš vymeniť za nový balík</span>${ARROW}</button>`;
+  }
   function collectionSec() {
     const all = C.sortCards(S.cards);
     const have = all.filter((c) => owned(c.id));
@@ -223,12 +236,12 @@
       S.cards.some((c) => !c.season) ? [chip("-", "Nové tímy")] : []).join("");
     const myth = MYTHS.filter((m) => owned(m.id)); // tajné karty hore ako prvé (iba tie, ktoré hráč má)
     const grid = myth.concat(shown).map((c) => (owned(c.id)
-      ? `<button type="button" class="cl-card" data-act="show" data-id="${esc(c.id)}" aria-label="${esc(c.name)}">${cardHtml(c, "front")}${owned(c.id) > 1 ? `<span class="cnt${canTrade(c.id) ? " trade" : ""}">×${owned(c.id)}</span>` : ""}</button>`
+      ? `<button type="button" class="cl-card${canTrade(c.id) ? " trade" : ""}" data-act="show" data-id="${esc(c.id)}" aria-label="${esc(c.name)}">${cardHtml(c, "front")}${owned(c.id) > 1 ? `<span class="cnt${canTrade(c.id) ? " trade" : ""}">×${owned(c.id)}</span>` : ""}</button>`
       : `<div class="cl-card off" aria-label="Chýbajúca karta ${RNAME[c.rarity]}">${cardHtml(c, "missing")}</div>`)).join("");
     return `<section id="kolekcia" class="sec"><div class="wrap">
       <div class="sec-head"><h2>Kolekcia</h2>${ZIG}<span class="sec-hint"><b class="cl-total">${have.length} / ${all.length}</b> kariet</span></div>
       <div class="cl-bars">${bars}<button type="button" class="cl-bar all" data-act="filter" data-id="all" aria-pressed="${S.filter === "all"}"><span><b>Všetky</b><em>${have.length} / ${all.length}</em></span><i style="--p:${all.length ? (have.length / all.length) * 100 : 0}%"></i></button></div>
-      <div class="cl-chips">${chips}</div>
+      <div class="cl-chips">${chips}</div>${tradeNote()}
       ${shown.length || myth.length ? `<div class="cl-grid">${grid}</div>` : '<p class="empty">V tomto výbere nie sú žiadne karty.</p>'}
       ${have.length ? "" : '<p class="cl-hint">Zatiaľ nemáš žiadnu kartu. Otvor dnešný balík vyššie.</p>'}</div></section>`;
   }
@@ -243,6 +256,11 @@
     S.P = Object.fromEntries(d.players.map((p) => [p.id, p]));
     S.cards = C.buildCards(d);
     S.byId = Object.fromEntries(S.cards.concat(MYTHS).map((c) => [c.id, c]));
+    if (DEBUG_VYMENA && !S.debug && S.cards.length) { // pár náhodných kariet, jedna 7× (iba v pamäti)
+      S.debug = 1;
+      const pick = S.cards.slice().sort(() => Math.random() - 0.5).slice(0, 12);
+      S.save = { d: "", c: Object.fromEntries(pick.map((c, i) => [c.id, i ? 1 + (i % 3) : 7])), l: [], w: 0 };
+    }
     if (!S.busy) render();
   }
 
@@ -285,8 +303,8 @@
   document.documentElement.addEventListener("mouseleave", () => tilted.forEach(untilt)); // kurzor odišiel z okna
 
   /* ---------- Náklon telefónu (gyroskop) ---------- */
-  // na mobile sa podľa náklonu telefónu hýbe lesk na kartách (karta sama stojí, nenakláňa sa). „Rovno“ = poloha, v ktorej telefón držíš:
-  // základ sa jej pomaly prispôsobuje (podrží sa naklonený → karta sa za ~2 s vráti). Iba karty, ktoré vidno.
+  // na mobile sa karta nakláňa podľa náklonu telefónu, do protismeru (Lonzi 3. 12.); lesk beží sám ako na počítači (trieda gyro, nie tilting).
+  // „Rovno“ = poloha, v ktorej telefón držíš: základ sa jej pomaly prispôsobuje (podrží sa naklonený → karta sa za ~2 s vráti). Iba karty, ktoré vidno.
   const gyro = { on: false, x: 0, y: 0, bx: null, by: null, frame: 0, last: "" };
   const GYRO_MAX = 16; // o koľko stupňov treba telefón nakloniť na plný náklon karty
   const clamp1 = (v) => Math.max(-1, Math.min(1, v));
@@ -297,9 +315,10 @@
     if (key === gyro.last) return; // telefón sa nehýbe → nič neprekresľovať
     gyro.last = key;
     const cards = layer.hidden ? app.querySelectorAll(".day-card .fc, .cl-card.vis .fc, .mini.vis .fc") : layer.querySelectorAll(".op-card .fc:not(.back)");
-    cards.forEach((el) => { // karta stojí, hýbe sa iba lesk (Lonzi 26. 11.)
-      el.classList.add("tilting");
-      el.style.setProperty("--hx", (-(nx + ny * 0.5) * 30).toFixed(1));
+    cards.forEach((el) => {
+      el.classList.add("gyro");
+      el.style.setProperty("--ry", `${(-nx * 11).toFixed(2)}deg`);
+      el.style.setProperty("--rx", `${(-ny * 9).toFixed(2)}deg`);
     });
   }
   function onOrient(e) {
