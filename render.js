@@ -855,11 +855,23 @@
   }
   if (!EDIT) watchScroll(toTopButton());
 
-  // program a novinky UPeCe: hneď z cache; čerstvé z upcba.sk iba keď je cache staršia ako 15 min (ak nejdú, ostane cache)
+  // program a novinky UPeCe: hneď z cache; čerstvé z upcba.sk iba keď je cache staršia ako 15 min (ak nejdú, ostane cache).
+  // Kontroluje sa aj pri návrate na kartu prehliadača a každú minútu, kým je stránka otvorená – mobil inak otvorenú kartu ukáže
+  // z pamäte bez načítania a novinky by ostali staré aj celé dni (Lonzi 3. 12.). Po chybe ďalší pokus najskôr o 15 min.
+  let upTried = 0;
+  function upRefresh() {
+    const now = Date.now();
+    if (document.hidden || U.fresh(state.up, now) || U.fresh({ at: upTried }, now)) return;
+    upTried = now;
+    U.load().then((v) => { state.up = v; state.upFail = false; render(); }, () => { state.upFail = true; render(); });
+  }
   if (!EDIT) {
     state.up = U.readCache();
     if (U.fresh(state.up, Date.now())) render(); // stránka mohla byť vykreslená z cache ligy ešte bez programu
-    else U.load().then((v) => { state.up = v; render(); }, () => { state.upFail = true; render(); });
+    upRefresh();
+    document.addEventListener("visibilitychange", upRefresh);
+    window.addEventListener("pageshow", upRefresh); // aj stránka vrátená tlačidlom Späť
+    setInterval(upRefresh, 60e3);
   }
 
   // admin (editor) sa načíta iba s ?edit v adrese; dostane rovnakú verziu (?v=…) ako render.js v index.html, aby prehliadač nebral starú kópiu

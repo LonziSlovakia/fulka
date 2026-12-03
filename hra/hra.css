@@ -339,3 +339,10 @@ html { scrollbar-gutter: stable; }
 @keyframes ach-txt { from { transform: translateY(16px) skewX(-8deg); opacity: 0; } }
 .ach .btn-white { animation: ach-txt 0.6s 0.65s both; }
 @media (prefers-reduced-motion: reduce) { .ach-w, .ach-h, .ach-p, .ach .btn-white { animation: none; } }
+/* dočasné demo smeru gyroskopu (?r=1…4) */
+.gyro-demo { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; padding: 8px 12px 10px; background: #111; border-top: 2px solid var(--gold); font-size: 13px; text-align: center; }
+.gyro-demo p { margin: 0 0 6px; }
+.gyro-demo b { color: var(--gold); }
+.gyro-demo nav { display: flex; justify-content: center; gap: 8px; }
+.gyro-demo a { padding: 6px 14px; border: 1px solid var(--line-3); color: var(--fg); text-decoration: none; font-family: var(--fc); font-weight: 800; font-size: 18px; }
+.gyro-demo a[aria-current] { background: var(--gold); color: #111; border-color: var(--gold); }

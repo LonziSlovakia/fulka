@@ -128,6 +128,7 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
     ktorý nie je v tabuľke, sa doplní ako riadok. „… do D. M.“ je uzávierka, nie akcia.
   - **Cache programu** `fulka-upece-v1` (`at` = čas stiahnutia): mladšia ako 15 min (`U.fresh`) → web nič nesťahuje (žiadny spam na upcba.sk pri obnovovaní), inak 3 požiadavky (oznamy, novinky, `upece-kalendar.json`).
     Program (top 10 aj celý) sa ráta iba pri nových dátach alebo novom dni (`upProgram` v `render.js`), nie pri každom `render()`.
+  - **Obnova (3. 12.):** program a novinky sa znova stiahnu aj pri návrate na kartu prehliadača (`visibilitychange`, `pageshow`) a každú minútu sa kontroluje vek cache (`upRefresh` v `render.js`) – mobil otvorenú kartu ukazoval z pamäte a novinky ostávali staré celé dni. Po chybe ďalší pokus najskôr o 15 min.
   - Novinky: 2 posledné príspevky z **Aktuality (165)** bez Oznamov. Odkazy iba na `https://www.upcba.sk/…`, texty sa escapujú.
   - „Celý kalendár“ → upcba.sk/kalendar/ (curl dostane 403 od Cloudflare, prehliadač je OK) · „Všetko, čo ponúkame“ → upcba.sk/o-upece/.
   - Ponuka: zoznam z nastavení (`upeceOffer`) + **všetky tímy z databázy** (aj tie, ktoré ešte nie sú v žiadnej sezóne), s menom miesta (`venue`), poradie podľa mena.
@@ -201,11 +202,12 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
     Kde: **tlačidlo iba v detaile karty v kolekcii** (Lonzi 26. 11.); karta s ≥ 6 kusmi má v kolekcii zlatý štítok počtu; v zhrnutí balíka je iba text vedľa „Do kolekcie“
     („Máš 6× … – v kolekcii (detail karty) môžeš 5 vymeniť za nový balík“), žiadne tlačidlo; pri dennom balíku nič.
     **Upozornenie (3. 12.):** keď má hráč nejakú kartu ≥ 6×: „!“ (`.bang`) pri „Kolekcia“ v menu hry, zlatý pruh nad mriežkou kolekcie (`tradeNote`, ťuk = detail karty s výmenou) a karta má pulzujúci zlatý rám (`.cl-card.trade`).
-    Ladenie **`hra/?debug=vymena`**: 12 náhodných kariet, jedna 7× (iba v pamäti, do localStorage nič; výmena a balík fungujú, obnovenie = od začiatku).
+    Ladenie `?debug=vymena` je zmazané (3. 12., Lonzi: „vyzerá to veľmi pekne“).
   - **Simulácia šancí:** `node tools/hra-sim.js [dni=20] [hráči=100000] [vymena=1|0]` (rovnaký `openPack` ako hra). 3. 12.: za 20 dní priemerne 4 legendary (3,7 rôznych), epic/rare/common takmer vždy celé, 30 % hráčov bez tajnej karty.
     Lonziho stav po 13 dňoch (celé E/R/C, 1 legendary, 0 tajných) má ~8 % hráčov → smola, nie chyba; nič sa nemenilo.
   - Na mobile bez modrého prebliku pri ťuknutí (`-webkit-tap-highlight-color: transparent` na `.hra` a `.layer`).
-  - **Gyroskop (3. 12. 2026, predtým 26. 11. iba lesk – Lonzimu sa to nepáčilo):** na dotykovom zariadení sa podľa náklonu telefónu (`deviceorientation`) **nakláňa karta, do protismeru** (telefón doprava → karta doľava),
+  - **Gyroskop (3. 12. 2026, predtým 26. 11. iba lesk – Lonzimu sa to nepáčilo):** na dotykovom zariadení sa podľa náklonu telefónu (`deviceorientation`) **nakláňa karta, do protismeru v oboch osiach** (telefón doprava → karta doľava, nadvihnutý vrch telefónu → vrch karty dole; `GYRO_DIR` v `hra.js`),
+    **dočasné demo `hra/?r=1…4`** (hráč dňa = Štefaňák, dole prepínač; 1 = obe proti = predvolené, 2 = vodorovne proti/zvislo rovnako, 3 = obe rovnako, 4 = vodorovne rovnako/zvislo proti) – Lonzi si vyberá na mobile, potom demo zmazať a dať vybraný smer do `GYRO_DIR`,
     **lesk beží sám** ako na počítači (trieda `gyro` + `--rx/--ry`, nie `tilting`, ktorá lesk viaže na `--hx`). Prst nakláňa iba bez gyroskopu. Na počítači: lesk sám, myš nakláňa kartu a ťahá lesk.
     „Rovno“ = ako telefón držíš (základ sa pomaly prispôsobí, ~2 s). Iba viditeľné karty (hráč dňa, `.vis` v kolekcii, karta vo vrstve).
     iPhone pýta povolenie „pohyb a orientácia“ pri prvom ťuknutí na stránke (Safari to inak nedovolí). Simulácia: `TOUCH=1 node tools/shot.js …` + `dispatchEvent(new DeviceOrientationEvent(…))`.
