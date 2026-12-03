@@ -57,11 +57,6 @@
   const RNAME = Object.assign({ mythical: "Mythical" }, C.RARITY_NAME);
   // tajné karty (mythical): nikde sa nespomínajú, v kolekcii sú iba keď padli (hore ako prvé), nemenia počty
   const MYTHS = C.MYTHICALS; // FULka, UFLka, VERBISTI
-  /* ?r=1…4 = dočasné demo smeru náklonu gyroskopom (Lonzi si vyberá na mobile): hráč dňa = Štefaňák (legendary), dole prepínač r=1…4.
-     Smer: x = doprava/doľava, y = vrch hore/dole; -1 / 1 = karta proti telefónu / rovnako ako telefón. */
-  const GYRO_DEMOS = [null, [-1, 1, "proti", "proti"], [-1, -1, "proti", "rovnako"], [1, -1, "rovnako", "rovnako"], [1, 1, "rovnako", "proti"]];
-  const GYRO_DEMO = GYRO_DEMOS[+new URLSearchParams(location.search).get("r")] || null;
-  const GYRO_DIR = GYRO_DEMO || GYRO_DEMOS[1]; // predvolené: obe osi proti telefónu (Lonzi 3. 12.)
   const RLONG = { legendary: "Top 5 hráčov sezóny + trblietavé tímy s animovaným logom", epic: "6. – 10. hráč v kanadskom bodovaní",
     rare: "11. – 20. hráč v kanadskom bodovaní", common: "Ostatní hráči zo súpisky" };
 
@@ -162,7 +157,7 @@
   }
   function daySec() {
     const date = today();
-    const p = (GYRO_DEMO && S.data.players.find((x) => /Štefaňák/.test(x.name))) || C.playerOfDay(S.data.players, date);
+    const p = C.playerOfDay(S.data.players, date);
     if (!p) return "";
     const c = dayCard(p);
     const t = teamOf(c);
@@ -314,8 +309,8 @@
     const cards = layer.hidden ? app.querySelectorAll(".day-card .fc, .cl-card.vis .fc, .mini.vis .fc") : layer.querySelectorAll(".op-card .fc:not(.back)");
     cards.forEach((el) => {
       el.classList.add("gyro");
-      el.style.setProperty("--ry", `${(GYRO_DIR[0] * nx * 11).toFixed(2)}deg`);
-      el.style.setProperty("--rx", `${(GYRO_DIR[1] * ny * 9).toFixed(2)}deg`);
+      el.style.setProperty("--ry", `${(-nx * 11).toFixed(2)}deg`); // doprava/doľava proti telefónu
+      el.style.setProperty("--rx", `${(ny * 9).toFixed(2)}deg`); // nadvihnutý vrch telefónu → vrch karty dole
     });
   }
   function onOrient(e) {
@@ -546,16 +541,6 @@
     update();
   }
   toTopButton();
-
-  // demo ?r=1…4: lišta dole s prepínačom smeru (dočasné)
-  if (GYRO_DEMO) {
-    const bar = document.createElement("div");
-    bar.className = "gyro-demo";
-    const r = GYRO_DEMOS.indexOf(GYRO_DEMO);
-    bar.innerHTML = `<p>Demo ${r}: doprava/doľava <b>${GYRO_DEMO[2]}</b> telefónu · vrch hore/dole <b>${GYRO_DEMO[3]}</b> telefónu</p>
-      <nav>${[1, 2, 3, 4].map((i) => `<a href="?r=${i}#dnes"${i === r ? ' aria-current="true"' : ""}>r=${i}</a>`).join("")}</nav>`;
-    document.body.appendChild(bar);
-  }
 
   if (DB.cached) {
     setData(DB.cached);
