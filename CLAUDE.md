@@ -300,6 +300,9 @@ ochrana admina pred vložením do cudzej stránky (clickjacking) – zatiaľ ner
 
 ## Otvorené / nápady
 
+- **„Fotka“ stránky (prerender) – technicky sa dá, odložené (Lonzi 4. 12. 2026).** Dôvod: mobil v Lighthouse kolíše 0,76–0,93 podľa rýchlosti siete (pri normálnej sieti 0,93, LCP 1,9 s); fotka by dala ~0,97 a stabilitu na pomalej sieti. Spraviť, keď Search Console → Základné štatistiky webu ukáže, že skutoční ľudia majú mobil pomalý.
+  Návrh: krok v Action `kalendar.yml` otvorí web v headless Chrome (lokálny server z checkoutu), uloží HTML `#app` (hlavička, Hráč dňa, banner, obsah; bez Z UPeCe) do `index.html` medzi značky `<!--snap-->…<!--/snap-->` a commitne iba pri zmene (≥ 1× denne kvôli Hráčovi dňa).
+  JS sa nemení: vždy stiahne čerstvé dáta a fotku prekreslí (rovnaké dáta = rovnaký obsah, nič nebliká). Pri `?sezona=`/`?edit` fotku skryť malým skriptom v `<head>`. Doladiť `photos.js` (fotky načítané pred skriptom označiť `ok`, inak bliknú) a skontrolovať CLS (posun obsahu).
 - Budík proti uspaniu (`keepalive.yml` v repozitári `laura`) pinguje iba raz za 3 dni, kým docs Supabase uvádzajú „niekoľko požiadaviek denne“. Lonzi ho zatiaľ nechce meniť, lebo to funguje.
   Ak príde varovný e-mail od Supabase alebo sa projekt uspí: zmeniť cron na každých 6 hodín (`17 */6 * * *`, 4× denne).
 - Clickjacking ochrana v `admin.js` (ak Lonzi bude chcieť).
