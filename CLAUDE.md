@@ -27,7 +27,7 @@ Stav k 4. 12. 2026.
 - Spustené SQL: `supabase/1-fulka.sql` (tabuľky, pravidlá, štartovacie dáta), `supabase/2-loga-webp.sql` (logá víťazov vo WebP),
   `supabase/3-zalohy.sql` (ručné zálohy + poistka; spustené a Lonzim otestované 3. 11. 2026), `supabase/4-terminy-sezony.sql` (termíny sezóny; spustené 19. 11. 2026),
   `supabase/5-roly-vlastnik.sql` (roly, zálohy iba vlastník; spustené a Lonzim overené 26. 11. 2026 – vlastník = jeho hlavný účet).
-  Demo tím Kuchynka Ants si Lonzi vytvorí sám v admine (SQL na to **nechce**); logá sú v `demo/ants/`.
+  Tím Kuchynka Ants si Lonzi vytvoril sám v admine (SQL na to **nechcel**); logá sú v `assets/logos/ants.webp` a `assets/anim/ants.webp`.
 - Zdrojové grafiky mimo repozitára (fotky kapitánov, plagáty, logá vo všetkých veľkostiach, videá, AI návrhy, demo Ants) sú u Lonziho vo Windows v `C:\Users\lonzi\Downloads\UPeCe\FULka`
   (WSL `/mnt/c/Users/lonzi/Downloads/UPeCe/FULka`, upratané 29. 11. 2026 z `Downloads\liga`; nič na ne neodkazuje, web ich nepotrebuje).
 - Sezóny: Zimná 2026 `z26` (pilotná, skončená), Letná 2027 `l27` (pripravujeme). Tímy Veľká sála Giants, Libresso Brewers, Recepcia Rangers, Kaplnka Saints.
@@ -56,7 +56,7 @@ Stav k 4. 12. 2026.
 | `tools/` | lokálne testovanie v prehliadači (nižšie) |
 | `design/` | pôvodné návrhy webu a admina (predloha) |
 | `assets/logos` | SVG logá tímov, FUL, `upece.png`, `supabase.svg`, `ufl.svg` + `ufl-lesk.svg` (logo UFL obkreslené pre tajnú kartu, lesk = maska lesklých častí), `verbisti.svg` (zlaté logo verbistov pre tajnú kartu), `veniec.svg` (veniec za celú kolekciu) · `assets/anim` animované logá (WebP, bezstratovo z GIF) · `assets/gif` pôvodné GIF (zdroj pre `tools/webp-smooth.py`) |
-| `demo/` | dočasné ukážky (napr. `demo/ants/`, `demo/logo-ants/`), na webe iba cez priamu adresu; zmazať celé naraz |
+| `demo/` | dočasné ukážky (teraz žiadne), na webe iba cez priamu adresu; zmazať celé naraz |
 
 ## Nastavenia (`fulka_settings.data`, admin → Nastavenia)
 
@@ -194,7 +194,7 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
     kartou príde oslava (veniec + „Elite Ball Knowledge“, potom zhrnutie) a v `fulka-hra-v1` sa uloží `w: 1` – **natrvalo** (nové karty novej sezóny ho nezoberú).
     Veniec (`assets/logos/veniec.svg`, zlatý vavrín) je potom okolo loga FULky v hlavičke webu aj hry **stále** (`.brand.wreath` v `styles.css`, `hasWreath()` v `render.js` číta iba `fulka-hra-v1`).
     Ladenie `?debug=veniec` je zmazané (26. 11., Lonzi: odladené).
-    Ants má na webe animáciu 14 (2,25 s, nahratá Lonzim 26. 11.).
+    Ants má na webe animáciu 14 (2,25 s), od 4. 12. zmenšenú (`assets/anim/ants.webp`).
   - **Tajná pomoc pri zbieraní (26. 11.):** šance tried (56/28/12/4 %) ostávajú presne, ale keď už padne trieda, s šancou `C.MISSING_BOOST` 50 % príde karta z nej, ktorú hráč ešte nemá
     (`openPack(…, have)`). Lonzi chcel „tajne zvýšiť legendary“ (10 legendary, 5 epic) bez zmeny šancí – toto je ten tajný prepočet a zobrazené šance stále platia.
     Simulácia 44 kariet (10 L / 5 E / 10 R / 19 C), dni do celej kolekcie: dnes 143 (90 % hráčov do 222) → s pomocou 66; legendary ×2 by dalo 76.
@@ -220,9 +220,9 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
   Stránka iba popisuje a skúša to, čo už je verejné – nič v DB sa nemenilo. Stĺpce sa na stránke čítajú naživo (`select=*&limit=50`), takže nová štruktúra sa ukáže sama;
   popis stĺpcov a príklady sú v `api/tables.js` (pri novom stĺpci/tabuľke doplniť tam a spustiť `node tools/openapi.js` → `api/openapi.json`). Vlastné, nie Swagger UI (bez cudzej knižnice, dizajn webu); Swagger Editor je iba odkaz.
   Supabase vlastný OpenAPI (`/rest/v1/`) chce tajný kľúč (a ukázal by aj tabuľky `laura`) – nepoužívať. Odkaz „Dáta pre vývojárov“ je v päte webu vedľa Admin (Lonzi 3. 12.).
-- **Demo priečinok `demo/`** (od 20. 11. 2026): všetko demo/ukážkové patrí sem, aby sa dalo zmazať naraz (`git rm -r demo`).
-  Na webe iba cez priamu adresu (nikde neodkazované, `noindex`). **https://ful.upcba.sk/demo/ants/** – návrhy loga Kuchynka Ants (PNG + WebP: 1–14 a `9-old`/`10-old`; 13–14 = 12 skrátená na 2,25 s ako ostatné tímy (2,1–2,4 s; 12 má 3,65 s): 13 kratšie pauzy 400/300 ms pri 50 ms/snímku, 14 tempo ostatných 40 ms/snímku + pauzy 600/410 ms (`tools/webp-timing.py`, bez prekódovania); na webe (v DB) je **14** (Lonzi nahral 26. 11.); 11–12 = 9–10 s o kúsok dlhšou oranžovou stopkou predného tykadla (úzky pásik `STALK_POLY` orezaný `HEAD11` = HEAD9 + `STALK_EXT` 21), čierna linka hlavy ako v 9–10; 9–10 = 7–8 s tými istými tykadlami posunutými dozadu na temeno a zväčšenými, `MV9` v `zdroj.html`, bez čierneho fľaku medzi tykadlami – výrezy `ant9f`/`ant9b`, hlava pred predným tykadlom – orez `HEAD9`; old = predošlá 9/10 bez orezu po hlave).
-  Zdroje a nástroje loga (kresba `zdroj.html`, vektory z predlohy, `logo-render.js`, `trace-logo.py`) sú **iba lokálne na vetve `demo-ants`** (nepushovať).
+- **Demo priečinok `demo/`**: dočasné ukážky patria sem (na webe iba cez priamu adresu, `noindex`, `robots.txt` ho zakazuje), po výbere sa celý zmaže (`git rm -r demo`). **Teraz prázdny** – demá loga Ants zmazané 4. 12. 2026 po výbere.
+  Zdroje a nástroje loga Ants (kresba `zdroj.html`, vektory z predlohy, `logo-render.js`, `trace-logo.py`, návrhy 1–14) sú **iba lokálne na vetve `demo-ants`** (nepushovať).
+  **Kuchynka Ants (oficiálne, 4. 12.):** logo `assets/logos/ants.webp` (WebP 384 px q85, 16 kB) a animované `assets/anim/ants.webp` (= návrh 14, WebP 512 px q75, 187 kB) – rovnaké súbory Lonzi nahral do bucketu (`timy/ant/logo.webp`, `anim.webp`), DB ukazuje na bucket. Pod 512 px je animované na mobile nekvalitné.
   Farby tímu Ants: `#EE6A12` / tmavá `#6E2A05` / text `#111111`.
 - Potvrdzovacie okno (`ask()` v `admin.js`) je **iba pri mazaní, pri zálohách a pri ukončení zápasu na tabuli**. Potvrdenie pred každou bežnou úpravou Lonzi **nechce**
   (raz som ho pridal, vrátil som to) – nepridávať.
@@ -253,7 +253,7 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
     Vzhľad: logo FULky v modrom štvorci ako na stránke Pripravujeme (Lonzi vybral 4. 12. zo 4 variantov).
   - **`sitemap.xml`** (hlavná adresa, `?sezona=` ostatných sezón, `hra/`, `api/`) robí `node tools/sitemap.js sitemap.xml` zo sezón v DB (rovnaké pravidlo ako canonical; test `tests/sitemap.test.js`). Spúšťa ho aj Action `kalendar.yml` (krok „Sitemap zo sezón“, `continue-on-error`) a commitne pri zmene → nová sezóna sa do sitemap dostane sama.
   - **`robots.txt`** je náš (povolené všetko okrem `/tools/`, `/design/`, `/demo/`, odkaz na sitemap); Cloudflare pred neho pridáva svoje „content signals“.
-  - Google Search Console: vlastnosť „Predpona webovej adresy“ `https://ful.upcba.sk/`, overenie súborom **`googlea92d06140e77a10a.html`** v koreni repozitára (4. 12.; **nemazať**, Google ho kontroluje opakovane, inak overenie prepadne). Overené 4. 12., sitemap odoslaná → „Úspech“, 4 stránky. Analytics nie je (Lonzi 4. 12.: stačí Search Console; Analytics = skript + lišta cookies kvôli GDPR). Logo Ants v DB je 512 px PNG (50 kB), animované 218 kB. **DOČASNÉ (4. 12.):** porovnanie zmenšených verzií **https://ful.upcba.sk/demo/logo-ants/** (statické: WebP 512 q90/q75, 384 q85, 256 q85; animované: 512 q75/q60, 256 q75) – Lonzi vybral 4. 12. statické **384 px q85** a animované **512 px q75** (pod 512 px je animované na mobile nekvalitné); nahrá ich v admine (Tímy → Ants), potom `git rm -r demo/logo-ants`. Nástroje: `bash tools/webp-shrink.sh <vstup> <výstup> <px> <kvalita>` (statické aj animované so zmenou rozmeru), `bash tools/webp-anim-q.sh <vstup> <výstup> <kvalita>` (animované bez zmeny rozmeru, prekóduje iba zmenené výrezy snímok). Animované pri 512 px ubudne málo (−12 až −19 %), lebo originál už ukladá iba zmenené časti.
+  - Google Search Console: vlastnosť „Predpona webovej adresy“ `https://ful.upcba.sk/`, overenie súborom **`googlea92d06140e77a10a.html`** v koreni repozitára (4. 12.; **nemazať**, Google ho kontroluje opakovane, inak overenie prepadne). Overené 4. 12., sitemap odoslaná → „Úspech“, 4 stránky. Analytics nie je (Lonzi 4. 12.: stačí Search Console; Analytics = skript + lišta cookies kvôli GDPR). Logo Ants: pôvodne 512 px PNG 50 kB + animované 218 kB → zmenšené (pozri Demo priečinok / Kuchynka Ants). Nástroje: `bash tools/webp-shrink.sh <vstup> <výstup> <px> <kvalita>` (statické aj animované so zmenou rozmeru), `bash tools/webp-anim-q.sh <vstup> <výstup> <kvalita>` (animované bez zmeny rozmeru, prekóduje iba zmenené výrezy snímok; pri 512 px ubudne iba 12–19 %, lebo originál už ukladá iba zmenené časti). Lighthouse pri Ants hlási „väčšie, než treba“ (22 px v Z UPeCe) – nevadí, 384 px treba pre banner (do 260 px).
   - Výsledky Lighthouse 4. 12. (anonymné okno): mobil 0,77 → **0,85** (FCP 2,8 → 1,8 s, LCP 4,1 → 3,7 s), desktop 0,97 → 0,98, prístupnosť 0,92 → 0,95. Zvyšok na mobile = obsah kreslí JS (LCP obrázok sa objaví až po skripte, `fetchpriority="high"` na logu Pripravujeme).
 - Päta: odkaz na UPeCe Bratislava (upcba.sk, biele logo) a Supabase (supabase.com, „Dáta, fotky a prihlásenie bežia na Supabase“); vpravo „Dáta pre vývojárov“ (`/api/`) a Admin.
 
