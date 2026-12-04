@@ -52,7 +52,7 @@ Stav k 4. 12. 2026.
 | `styles.css` | vzhľad webu, tokeny ako CSS premenné, tímové farby cez `--c --d --ink`, layout cez container queries |
 | `hra/` | **Hra** `ful.upcba.sk/hra/` (v menu webu „Hráč dňa“): `index.html`, `cards.js` (čisté funkcie kariet, testované), `hra.js` (vykreslenie, balík, modlitby), `hra.css` |
 | `api/` | **Verejné API** `ful.upcba.sk/api/` (3. 12. 2026): `index.html`, `api.js` (návod, filtre, pri každej tabuľke stĺpce naživo + „Vyskúšať“), `api.css`, `tables.js` (popis tabuliek a stĺpcov + čisté funkcie, testované), `openapi.json` (robí ho `node tools/openapi.js`, ručne nemeniť) |
-| `tests/*.test.js` | `node --test tests/*.test.js` (112 testov: `logic` 54, `upece` 14, `board` 25, `hra` 15, `api` 4; `node --test tests/` na Node 22 nejde) |
+| `tests/*.test.js` | `node --test tests/*.test.js` (114 testov: `logic` 54, `upece` 14, `board` 25, `hra` 15, `api` 4, `sitemap` 2; `node --test tests/` na Node 22 nejde) |
 | `tools/` | lokálne testovanie v prehliadači (nižšie) |
 | `design/` | pôvodné návrhy webu a admina (predloha) |
 | `assets/logos` | SVG logá tímov, FUL, `upece.png`, `supabase.svg`, `ufl.svg` + `ufl-lesk.svg` (logo UFL obkreslené pre tajnú kartu, lesk = maska lesklých častí), `verbisti.svg` (zlaté logo verbistov pre tajnú kartu), `veniec.svg` (veniec za celú kolekciu) · `assets/anim` animované logá (WebP, bezstratovo z GIF) · `assets/gif` pôvodné GIF (zdroj pre `tools/webp-smooth.py`) |
@@ -250,7 +250,10 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
   - **Kontrast nápisu „Z UPeCe“ (`.up-kick`) Lonzi nechce meniť** (Lighthouse ho hlási, nevadí). Varovanie „deprecations“ je zo skriptu Cloudflare (`/cdn-cgi/challenge-platform`), nie naše. Minifikáciu nerobíme (bez buildu). Cache 4 h nastavuje Cloudflare, nie my.
   - `render.js` `seo(c)`: kanonická adresa = `https://ful.upcba.sk/` + `?sezona=…` (iba pri inej než predvolenej sezóne; ladiace parametre ako `?fotky` sa zahodia) a JSON-LD `<script id="ld">` z `L.jsonLd` (`logic.js`, testované): SportsOrganization FULka + SportsEvent pre zápasy sezóny s termínom a oboma tímami (výsledok v popise, presunutý = EventRescheduled). Miesto je iba „UPeCe Bratislava, Bratislava“ (presnú adresu nemáme).
   - Open Graph / Twitter karta: `assets/og.png` (1200×630) robí `tools/og.html` (príkaz v komentári súboru). Hra a API majú vlastné canonical + OG, tabuľa `noindex`.
-  - Nie je (čaká na Lonziho, balík A): Google Search Console (overenie súborom alebo DNS) a `sitemap.xml`. `robots.txt` robí Cloudflare. Logo Ants v DB je 512 px PNG (50 kB) – menšie by musel nahrať Lonzi v admine.
+    **DOČASNÉ (4. 12.):** `tools/og.html?v=a|b|c|d` = varianty s modrou FULky `#02235E` (a sivý klin = teraz na webe, b modrý klin, c celé modré, d logo v modrom štvorci ako Pripravujeme); Lonzi vyberá z `C:\Users\lonzi\Downloads\fulka-og`. Po výbere: vybraný štýl nechať ako jediný, blok „DOČASNÉ“ (CSS + skript) zmazať, znova vyrobiť `assets/og.png`.
+  - **`sitemap.xml`** (hlavná adresa, `?sezona=` ostatných sezón, `hra/`, `api/`) robí `node tools/sitemap.js sitemap.xml` zo sezón v DB (rovnaké pravidlo ako canonical; test `tests/sitemap.test.js`). Spúšťa ho aj Action `kalendar.yml` (krok „Sitemap zo sezón“, `continue-on-error`) a commitne pri zmene → nová sezóna sa do sitemap dostane sama.
+  - **`robots.txt`** je náš (povolené všetko okrem `/tools/`, `/design/`, `/demo/`, odkaz na sitemap); Cloudflare pred neho pridáva svoje „content signals“.
+  - Google Search Console: vlastnosť „Predpona webovej adresy“ `https://ful.upcba.sk/`, overenie HTML súborom `google….html` v koreni repozitára (Lonzi ho stiahne, ja commitnem; nemazať, inak overenie prepadne). Analytics nie je (Lonzi 4. 12.: stačí Search Console; Analytics = skript + lišta cookies kvôli GDPR). Logo Ants v DB je 512 px PNG (50 kB) – menšie by musel nahrať Lonzi v admine.
 - Päta: odkaz na UPeCe Bratislava (upcba.sk, biele logo) a Supabase (supabase.com, „Dáta, fotky a prihlásenie bežia na Supabase“); vpravo „Dáta pre vývojárov“ (`/api/`) a Admin.
 
 ## Ako testovať (bez zápisu do databázy)

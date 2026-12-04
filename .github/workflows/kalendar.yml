@@ -47,13 +47,18 @@ jobs:
       - name: iCal → JSON
         run: node tools/kalendar.js "$RUNNER_TEMP/upece.ics" data/upece-kalendar.json
 
-      - name: Uložiť, ak sa kalendár zmenil
+      # mapa stránok pre vyhľadávače (adresy sezón z databázy); keď zlyhá, kalendár sa uloží aj tak
+      - name: Sitemap zo sezón
+        continue-on-error: true
+        run: node tools/sitemap.js sitemap.xml
+
+      - name: Uložiť, ak sa kalendár alebo sitemap zmenil
         run: |
-          if git diff --quiet -- data/upece-kalendar.json; then echo "Kalendár sa nezmenil – nič sa neukladá."; exit 0; fi
-          git diff --stat -- data/upece-kalendar.json
+          if git diff --quiet -- data/upece-kalendar.json sitemap.xml; then echo "Kalendár ani sitemap sa nezmenil – nič sa neukladá."; exit 0; fi
+          git diff --stat -- data/upece-kalendar.json sitemap.xml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/upece-kalendar.json
-          git commit -m "Kalendár UPeCe: zmena na upcba.sk"
+          git add data/upece-kalendar.json sitemap.xml
+          git commit -m "Kalendár UPeCe / sitemap: zmena"
           git pull --rebase
           git push

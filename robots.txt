@@ -1,0 +1,9 @@
+# FULka – pravidlá pre vyhľadávače. Cloudflare (ful.upcba.sk) pred tento súbor pridáva vlastné „content signals“.
+User-agent: *
+Allow: /
+# pomocné stránky (testovanie, návrhy, demá) nie sú pre vyhľadávače
+Disallow: /tools/
+Disallow: /design/
+Disallow: /demo/
+
+Sitemap: https://ful.upcba.sk/sitemap.xml
