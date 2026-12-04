@@ -56,7 +56,7 @@ Stav k 4. 12. 2026.
 | `tools/` | lokálne testovanie v prehliadači (nižšie) |
 | `design/` | pôvodné návrhy webu a admina (predloha) |
 | `assets/logos` | SVG logá tímov, FUL, `upece.png`, `supabase.svg`, `ufl.svg` + `ufl-lesk.svg` (logo UFL obkreslené pre tajnú kartu, lesk = maska lesklých častí), `verbisti.svg` (zlaté logo verbistov pre tajnú kartu), `veniec.svg` (veniec za celú kolekciu) · `assets/anim` animované logá (WebP, bezstratovo z GIF) · `assets/gif` pôvodné GIF (zdroj pre `tools/webp-smooth.py`) |
-| `demo/` | dočasné ukážky (napr. `demo/ants/`), na webe iba cez priamu adresu; zmazať celé naraz |
+| `demo/` | dočasné ukážky (napr. `demo/ants/`, `demo/logo-ants/`), na webe iba cez priamu adresu; zmazať celé naraz |
 
 ## Nastavenia (`fulka_settings.data`, admin → Nastavenia)
 
@@ -253,7 +253,7 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
     Vzhľad: logo FULky v modrom štvorci ako na stránke Pripravujeme (Lonzi vybral 4. 12. zo 4 variantov).
   - **`sitemap.xml`** (hlavná adresa, `?sezona=` ostatných sezón, `hra/`, `api/`) robí `node tools/sitemap.js sitemap.xml` zo sezón v DB (rovnaké pravidlo ako canonical; test `tests/sitemap.test.js`). Spúšťa ho aj Action `kalendar.yml` (krok „Sitemap zo sezón“, `continue-on-error`) a commitne pri zmene → nová sezóna sa do sitemap dostane sama.
   - **`robots.txt`** je náš (povolené všetko okrem `/tools/`, `/design/`, `/demo/`, odkaz na sitemap); Cloudflare pred neho pridáva svoje „content signals“.
-  - Google Search Console: vlastnosť „Predpona webovej adresy“ `https://ful.upcba.sk/`, overenie súborom **`googlea92d06140e77a10a.html`** v koreni repozitára (4. 12.; **nemazať**, Google ho kontroluje opakovane, inak overenie prepadne). Analytics nie je (Lonzi 4. 12.: stačí Search Console; Analytics = skript + lišta cookies kvôli GDPR). Logo Ants v DB bolo 512 px PNG (50 kB) → `demo/ants/logo-web.webp` (WebP q90, 25 kB, rovnaký vzhľad) nahráva Lonzi v admine (Tímy → Ants → Logo). Lighthouse aj tak hlási „väčšie, než treba“ (22 px v Z UPeCe), ale 512 px treba pre veľké logo v banneri.
+  - Google Search Console: vlastnosť „Predpona webovej adresy“ `https://ful.upcba.sk/`, overenie súborom **`googlea92d06140e77a10a.html`** v koreni repozitára (4. 12.; **nemazať**, Google ho kontroluje opakovane, inak overenie prepadne). Analytics nie je (Lonzi 4. 12.: stačí Search Console; Analytics = skript + lišta cookies kvôli GDPR). Logo Ants v DB je 512 px PNG (50 kB), animované 218 kB. **DOČASNÉ (4. 12.):** porovnanie zmenšených verzií **https://ful.upcba.sk/demo/logo-ants/** (statické: WebP 512 q90/q75, 384 q85, 256 q85; animované: 512 q75/q60, 256 q75) – Lonzi vyberie, nahrá v admine (Tímy → Ants), potom `git rm -r demo/logo-ants`. Nástroje: `bash tools/webp-shrink.sh <vstup> <výstup> <px> <kvalita>` (statické aj animované so zmenou rozmeru), `bash tools/webp-anim-q.sh <vstup> <výstup> <kvalita>` (animované bez zmeny rozmeru, prekóduje iba zmenené výrezy snímok). Animované pri 512 px ubudne málo (−12 až −19 %), lebo originál už ukladá iba zmenené časti.
   - Výsledky Lighthouse 4. 12. (anonymné okno): mobil 0,77 → **0,85** (FCP 2,8 → 1,8 s, LCP 4,1 → 3,7 s), desktop 0,97 → 0,98, prístupnosť 0,92 → 0,95. Zvyšok na mobile = obsah kreslí JS (LCP obrázok sa objaví až po skripte, `fetchpriority="high"` na logu Pripravujeme).
 - Päta: odkaz na UPeCe Bratislava (upcba.sk, biele logo) a Supabase (supabase.com, „Dáta, fotky a prihlásenie bežia na Supabase“); vpravo „Dáta pre vývojárov“ (`/api/`) a Admin.
 
