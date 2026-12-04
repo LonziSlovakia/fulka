@@ -583,3 +583,25 @@ test("pásik Hráč dňa: 0 = stále, inak zmizne po N otvoreniach za deň; nezm
   assert.equal(L.peekVisible(2, 3), false);
   assert.deepEqual(["3", -1, "abc", null, 2.7, 500].map(L.peekLimit), [3, 0, 0, 0, 2, 99]);
 });
+
+test("JSON-LD: liga + iba zápasy s termínom a oboma tímami, výsledok a presun", () => {
+  const T = { gia: { name: "Giants", svg: "assets/logos/gia.svg" }, bre: { name: "Brewers", svg: "https://x.test/b.png" } };
+  const ms = [
+    { id: "m1", stage: "R", round: 2, home_id: "gia", away_id: "bre", status: "done", starts_at: "2026-11-05T20:15:00+00:00" },
+    { id: "m2", stage: "F", home_id: "gia", away_id: "bre", status: "plan", starts_at: "2026-12-10T20:15:00+00:00", moved: true, orig_starts_at: "2026-12-03T20:15:00+00:00" },
+    { id: "m3", stage: "R", home_id: "gia", away_id: "bre", status: "plan", starts_at: null },
+    { id: "m4", stage: "B3", home_id: null, away_id: null, status: "plan", starts_at: "2026-12-10T19:00:00+00:00" },
+  ];
+  const gm = { m1: [{ side: "h" }, { side: "h" }, { side: "a" }] };
+  const ld = L.jsonLd({ name: "Zimná 2026" }, ms, gm, T, "https://ful.upcba.sk/?sezona=z26");
+  const [org, ...ev] = ld["@graph"];
+  assert.equal(org["@type"], "SportsOrganization");
+  assert.equal(ev.length, 2);
+  assert.equal(ev[0].name, "Giants – Brewers");
+  assert.equal(ev[0].description, "Zimná 2026 · 2. kolo · výsledok 2:1");
+  assert.equal(ev[0].homeTeam.logo, "https://ful.upcba.sk/assets/logos/gia.svg");
+  assert.equal(ev[0].awayTeam.logo, "https://x.test/b.png");
+  assert.equal(ev[1].eventStatus, "https://schema.org/EventRescheduled");
+  assert.equal(ev[1].previousStartDate, "2026-12-03T20:15:00+00:00");
+  assert.equal(ev[1].description, "Zimná 2026 · Finále");
+});

@@ -143,7 +143,7 @@
     const st = STATE[s.state];
     const nav = NAV[s.state].map(([href, txt]) => `<a href="${href}">${txt}</a>`).join("");
     return `<header class="top"><div class="wrap top-in">
-      <a class="brand${hasWreath() ? " wreath" : ""}" href="#top" data-act="home" aria-label="FULka — domov"><img src="assets/logos/ful-mark-white.png" alt="">
+      <a class="brand${hasWreath() ? " wreath" : ""}" href="#top" data-act="home" ><img src="assets/logos/ful-mark-160.webp" alt="" width="52" height="52">
         <span class="brand-name"><b>FULka</b><small>Florbalová Upece Liga</small></span></a>
       <button type="button" class="season-btn" data-act="menu" aria-expanded="${state.menu}" aria-label="Vybrať sezónu, teraz ${esc(s.name)}">
         <span class="dot" aria-hidden="true" style="background:${st.dot};border:1px ${st.line} ${st.dotBd}"></span>${esc(s.name)}${chev(14)}</button>
@@ -481,7 +481,7 @@
 
   /* ---------- Prebiehajúca sezóna ---------- */
   function liveBody(c, open) {
-    return banner(c) + `<main class="wrap main">${results(c, open)}${schedule(c)}${table(c, "Tabuľka", "", liveTableNote(c))}${players(c)}${playoffLive(c)}${teams(c)}</main>`;
+    return banner(c) + `<div class="wrap main">${results(c, open)}${schedule(c)}${table(c, "Tabuľka", "", liveTableNote(c))}${players(c)}${playoffLive(c)}${teams(c)}</div>`;
   }
 
   /* ---------- Skončená sezóna (archív) ---------- */
@@ -581,7 +581,7 @@
     const bar = `<div class="archive-bar"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18"></path></svg>
       <span>Archív — toto je skončená sezóna. Výsledky sa už nemenia.</span>${back}</div>`;
     const lastRound = c.v.rounds.length ? c.v.rounds[c.v.rounds.length - 1].round : 0;
-    return champion(c) + `<main class="wrap main">${bar}${placesSec(c)}${table(c, "Základná časť", lastRound ? `Tabuľka po ${lastRound}. kole` : "")}${playoffPast(c, open)}${allResults(c, open)}${topPlayers(c)}${teams(c, "Súpisky sezóny · C = kapitán")}</main>`;
+    return champion(c) + `<div class="wrap main">${bar}${placesSec(c)}${table(c, "Základná časť", lastRound ? `Tabuľka po ${lastRound}. kole` : "")}${playoffPast(c, open)}${allResults(c, open)}${topPlayers(c)}${teams(c, "Súpisky sezóny · C = kapitán")}</div>`;
   }
 
   /* ---------- Pripravovaná sezóna ---------- */
@@ -613,8 +613,8 @@
   const arrow = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M14 6l6 6-6 6"></path></svg>';
   const upChip = (t) => `<span class="up-chip">${t}</span>`;
   function upSupport(s) {
-    return `<div class="up-card up-support"><div class="up-art" aria-hidden="true"><img src="assets/logos/upece-512.png" alt=""></div>${upChip("S podporou")}
-      <div class="up-pad"><span class="up-pre">FULka vzniká s podporou</span><h3 class="up-h">Univerzitného pastoračného centra</h3>
+    return `<div class="up-card up-support"><div class="up-art" aria-hidden="true"><img src="assets/logos/upece-320.webp" alt="" width="138" height="138" loading="lazy"></div>${upChip("S podporou")}
+      <div class="up-pad"><span class="up-pre">FULka vzniká s podporou</span><h2 class="up-h">Univerzitného pastoračného centra</h2>
         <span class="up-pre">sv. Jozefa Freinademetza v Bratislave</span>${s.upeceHours ? `<b class="up-hours">${esc(s.upeceHours)}</b>` : ""}
         <a class="btn-white up-btn" href="${U.SITE}/" target="_blank" rel="noopener">Zisti viac ${arrow}</a></div></div>`;
   }
@@ -652,7 +652,7 @@
   function upCard(list, raw, news) {
     list = list || `<p class="up-empty">${raw ? "Program na najbližšie dni ešte nie je zverejnený." : state.upFail ? "Program sa teraz nepodarilo načítať." : "Načítavam program…"}</p>`;
     const items = news.map((n) => `<a class="up-news-it" href="${esc(n.link)}" target="_blank" rel="noopener"><small>${esc(n.date)}</small><b>${esc(n.title)}</b><span>${esc(n.sub)}</span></a>`).join("");
-    return `<div class="up-card up-cal">${upChip("Kalendár UPeCe")}<h3 class="up-h">Čo sa najbližšie deje v UPeCe</h3>${list}
+    return `<div class="up-card up-cal">${upChip("Kalendár UPeCe")}<h2 class="up-h">Čo sa najbližšie deje v UPeCe</h2>${list}
       <a class="up-link" href="${U.CALENDAR}" target="_blank" rel="noopener">Celý kalendár ${arrow}</a>
       ${items ? `<div class="up-news"><span class="up-lbl">Novinky z UPeCe</span>${items}</div>` : ""}</div>`;
   }
@@ -665,25 +665,25 @@
   }
   function upOffer(c, s) {
     const offer = Array.isArray(s.upeceOffer) ? s.upeceOffer.filter((o) => o && o.t) : [];
-    return `<div class="up-card up-offer"><div class="up-art2" aria-hidden="true"></div>${upChip("Čo ponúka UPeCe")}<h3 class="up-h">Viac než florbal</h3>
+    return `<div class="up-card up-offer"><div class="up-art2" aria-hidden="true"></div>${upChip("Čo ponúka UPeCe")}<h2 class="up-h">Viac než florbal</h2>
       <ul class="up-list">${offer.map((o) => `<li><b>${esc(o.t)}</b>${o.d ? `<span>${esc(o.d)}</span>` : ""}</li>`).join("")}</ul>
       ${upTeams(c)}<a class="up-link" href="${U.OFFER}" target="_blank" rel="noopener">Všetko, čo ponúkame ${arrow}</a></div>`;
   }
   function upeceSec(c) {
     if (!state.upece) return "";
     const s = c.v.settings;
-    return `<section class="up" aria-label="Z UPeCe"><div class="wrap"><span class="up-kick">Z UPeCe</span>
-      <div class="up-grid">${upSupport(s)}${upCalendar()}${upOffer(c, s)}</div></div></section>`;
+    return `<aside class="up" aria-label="Z UPeCe"><div class="wrap"><span class="up-kick">Z UPeCe</span>
+      <div class="up-grid">${upSupport(s)}${upCalendar()}${upOffer(c, s)}</div></div></aside>`;
   }
 
   /* ---------- Päta ---------- */
   function footer(c) {
     return `<footer class="foot"><div class="wrap foot-in">
-      <a href="#top" data-act="home" aria-label="Späť hore" style="line-height:0"><img src="assets/logos/ful-mark-white.png" alt=""></a>
+      <a href="#top" data-act="home" aria-label="Späť hore" style="line-height:0"><img src="assets/logos/ful-mark-160.webp" alt="" width="36" height="36" loading="lazy"></a>
       <span class="t">FULka · Florbalová Upece Liga · ${esc(c.cur.name)}</span>
-      <span class="credits"><a class="credit upece" href="https://www.upcba.sk/" target="_blank" rel="noopener"><img src="assets/logos/upece.png" alt="UPeCe Bratislava">
+      <span class="credits"><a class="credit upece" href="https://www.upcba.sk/" target="_blank" rel="noopener"><img src="assets/logos/upece.png" alt="UPeCe Bratislava" width="30" height="28" loading="lazy">
         <span><b>UPeCe Bratislava</b>Vybudované s pomocou Univerzitného pastoračného centra sv. Jozefa Freinademetza v Bratislave</span></a>
-      <a class="credit" href="https://supabase.com/" target="_blank" rel="noopener"><img src="assets/logos/supabase.svg" alt="Supabase">
+      <a class="credit" href="https://supabase.com/" target="_blank" rel="noopener"><img src="assets/logos/supabase.svg" alt="Supabase" width="30" height="31" loading="lazy">
         <span><b>Supabase</b>Dáta, fotky a prihlásenie bežia na Supabase</span></a></span>
       <a class="dev" href="api/"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Dáta pre vývojárov</a>
       <a class="admin" href="?edit"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="1"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Admin</a>
@@ -734,13 +734,27 @@
     const t = (k.card && c.T[k.card.team_id]) || NOTEAM;
     const pic = photo(k.p, "photo");
     const rar = k.card ? k.card.rarity : "common";
-    return `<a class="peek" href="hra/#dnes" style="${vars(t)};--r:${PEEK_RARITY[rar]}" aria-label="Hráč dňa: ${esc(k.p.name)}, dnešná modlitba ${esc(k.prayer)}">
+    return `<a class="peek" href="hra/#dnes" style="${vars(t)};--r:${PEEK_RARITY[rar]}">
       <div class="wrap peek-in"><span class="peek-shard" aria-hidden="true"></span>
         <span class="peek-card${rar === "legendary" ? " gl" : ""}" aria-hidden="true"><span class="peek-face">${pic ? `<img class="ph ${ld(pic)}" src="${esc(pic)}" alt="">${ghost("left:10%;width:80%", true)}` : `<img class="lg" src="${esc(t.svg)}" alt="">`}</span></span>
         <span class="peek-who"><small>Hráč dňa</small><b>${esc(k.p.name)}</b></span>
         <span class="peek-pr"><small>Dnešná modlitba</small><b>${esc(k.prayer)}</b></span>
         <span class="peek-go"><span>Pomodli sa</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
       </div></a>`;
+  }
+
+  /* ---------- SEO (neviditeľné): hlavný nadpis, kanonická adresa, štruktúrované dáta ---------- */
+  // h1 pre čítačky a vyhľadávače; pripravovaná sezóna má viditeľný h1 v banneri
+  const pageTitle = (c) => (c.cur.state === "soon" ? "" : `<h1 class="sr">FULka – ${esc(c.cur.name)}</h1>`);
+  // kanonická adresa = adresa sezóny bez ladiacich parametrov (?edit, ?fotky…); JSON-LD = liga + zápasy sezóny (schema.org)
+  function seo(c) {
+    const canon = L.SEO.site + new URL(seasonUrl(c.cur.id), location.href).search; // iba ?sezona=…, nie cesta (lokálne /fulka/)
+    let link = document.querySelector('link[rel="canonical"]');
+    if (!link) { link = document.createElement("link"); link.rel = "canonical"; document.head.appendChild(link); }
+    link.href = canon;
+    let ld = document.getElementById("ld");
+    if (!ld) { ld = document.createElement("script"); ld.type = "application/ld+json"; ld.id = "ld"; document.head.appendChild(ld); }
+    ld.textContent = JSON.stringify(L.jsonLd(c.cur, c.v.matches, c.v.gm, c.T, canon)).replace(/</g, "\\u003c");
   }
 
   function render() {
@@ -752,7 +766,8 @@
     const body = c.cur.state === "live" ? liveBody(c, open) : c.cur.state === "done" ? pastBody(c, open) : futureBody(c);
     const focus = document.activeElement && document.activeElement.closest && document.activeElement.closest("[data-act]");
     const key = focus ? `[data-act="${focus.dataset.act}"]${focus.dataset.id ? `[data-id="${CSS.escape(focus.dataset.id)}"]` : ""}` : null;
-    app.innerHTML = header(c) + (state.menu ? seasonMenu(c) : "") + peek(c) + body + upeceSec(c) + footer(c);
+    app.innerHTML = header(c) + (state.menu ? seasonMenu(c) : "") + peek(c) + `<main>${pageTitle(c)}${body}</main>` + upeceSec(c) + footer(c);
+    seo(c);
     document.title = `FULka – ${c.cur.name}`;
     if (key) { const el = app.querySelector(key); if (el) el.focus({ preventScroll: true }); }
   }
@@ -852,7 +867,7 @@
   function watchScroll(btn) {
     const update = () => btn.classList.toggle("show", window.scrollY > 400);
     window.addEventListener("scroll", update, { passive: true });
-    update();
+    requestAnimationFrame(update);
   }
   if (!EDIT) watchScroll(toTopButton());
 

@@ -29,7 +29,7 @@
 
   function header() {
     return `<header class="top"><div class="wrap top-in">
-      <a class="brand" href="../" aria-label="FULka – späť na web"><img src="../assets/logos/ful-mark-white.png" alt="">
+      <a class="brand" href="../"><img src="../assets/logos/ful-mark-160.webp" alt="" width="52" height="52">
         <span class="brand-name"><b>FULka</b><small>API · verejné dáta ligy</small></span></a>
       <nav class="nav" aria-label="API"><a href="#zaciname">Začíname</a><a href="#filtre">Filtre</a><a href="#tabulky">Tabuľky</a><a href="#openapi">OpenAPI</a></nav></div></header>`;
   }
@@ -98,7 +98,7 @@
       <p class="api-small">Súbor sa robí z aktuálnych dát pri zmene databázy; najčerstvejšie stĺpce sú vždy vyššie na tejto stránke.</p></div></section>`;
   }
   function footer() {
-    return `<footer class="foot"><div class="wrap foot-in"><img src="../assets/logos/ful-mark-white.png" alt="">
+    return `<footer class="foot"><div class="wrap foot-in"><img src="../assets/logos/ful-mark-160.webp" alt="" width="36" height="36" loading="lazy">
       <span class="t">FULka · API · iba čítanie verejných dát</span><a class="admin" href="../">Späť na web</a></div></footer>`;
   }
 
@@ -127,7 +127,7 @@
     if (navigator.clipboard) navigator.clipboard.writeText(btn.dataset.copy).then(done, () => {});
   }
 
-  app.innerHTML = header() + intro() + start() + filters() + tables() + openapi() + footer();
+  app.innerHTML = header() + `<main>${intro()}${start()}${filters()}${tables()}${openapi()}</main>` + footer();
   app.querySelectorAll(".api-card").forEach(loadCols);
   app.addEventListener("submit", (e) => { const f = e.target.closest("[data-try]"); if (f) { e.preventDefault(); tryIt(f); } });
   app.addEventListener("click", (e) => { const b = e.target.closest("[data-copy]"); if (b) copy(b); });

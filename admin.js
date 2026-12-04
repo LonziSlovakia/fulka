@@ -610,7 +610,7 @@
     const st = c.s ? STATE[c.s.state] : STATE.soon;
     const user = DB.user();
     return `<header class="a-top"><div class="wrap a-top-in">
-      <a class="brand" href="./" aria-label="FULka — na hlavnú stránku webu"><img src="assets/logos/ful-mark-white.png" alt=""><span class="brand-name"><b>FULka</b><small>Florbalová Upece Liga</small></span></a>
+      <a class="brand" href="./" aria-label="FULka — na hlavnú stránku webu"><img src="assets/logos/ful-mark-160.webp" alt="" width="44" height="44"><span class="brand-name"><b>FULka</b><small>Florbalová Upece Liga</small></span></a>
       ${roleBadge(user)}
       ${c.s ? `<span class="a-season">${sq(st)}${esc(c.s.name)}</span>` : ""}
       <span class="a-links">${user ? `<button type="button" class="a-link" data-a="logout" title="${esc(user.email)}">Odhlásiť</button>` : ""}
@@ -1323,7 +1323,7 @@
 
   /* ---------- Prihlásenie ---------- */
   function loginView() {
-    return `<header class="a-top"><div class="wrap a-top-in"><a class="brand" href="./" aria-label="FULka — na hlavnú stránku webu"><img src="assets/logos/ful-mark-white.png" alt="">
+    return `<header class="a-top"><div class="wrap a-top-in"><a class="brand" href="./" aria-label="FULka — na hlavnú stránku webu"><img src="assets/logos/ful-mark-160.webp" alt="" width="44" height="44">
       <span class="brand-name"><b>FULka</b><small>Florbalová Upece Liga</small></span></a><span class="a-badge">Admin</span>
       <span class="a-links"><a class="a-link" href="./">${icon.back}Na web</a></span></div></header>
       <main class="wrap"><div class="a-ed a-login"><div class="a-ed-head"><span class="sh" aria-hidden="true" style="background:linear-gradient(160deg, #FFFFFF, #6A6A6A);clip-path:polygon(30% 0, 100% 0, 100% 100%, 12% 100%)"></span>

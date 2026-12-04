@@ -6,20 +6,20 @@
 <meta name="robots" content="noindex">
 <title>FULka – tabuľa</title>
 <meta name="theme-color" content="#050505">
-<link rel="icon" type="image/png" href="assets/logos/ful-mark-white.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700;800&family=Saira+Extra+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=202612031928">
-<link rel="stylesheet" href="board.css?v=202612031928">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/logos/ful-mark-64.png">
+<link rel="apple-touch-icon" href="assets/logos/ful-mark-white.png">
+<link rel="preload" href="assets/saira/saira-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/saira/saira-ec-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=202612040545">
+<link rel="stylesheet" href="board.css?v=202612040545">
 <style>html, body { height: 100%; overflow: hidden; background: #050505; } html:fullscreen { cursor: none; } #board { position: fixed; inset: 0; }</style>
 </head>
 <body>
 <!-- Druhá obrazovka: ukazuje to, čo ovládaš v admine (?edit → Tabuľa). Funguje iba v tom istom prehliadači (stav sa prenáša cez localStorage). -->
 <div id="board" aria-live="off"></div>
 <noscript><p style="padding:24px">Tabuľa potrebuje zapnutý JavaScript.</p></noscript>
-<script src="board.js?v=202612031928"></script>
-<script src="board-view.js?v=202612031928"></script>
+<script src="board.js?v=202612040545"></script>
+<script src="board-view.js?v=202612040545"></script>
 <script>
 (() => {
   "use strict";

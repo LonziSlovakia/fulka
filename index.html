@@ -4,25 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FULka – Florbalová Upece Liga</title>
-<meta name="description" content="Výsledky, rozpis, tabuľka, kanadské bodovanie a playoff florbalovej ligy FULka.">
+<meta name="description" content="Výsledky, rozpis, tabuľka, kanadské bodovanie a playoff florbalovej ligy FULka v UPeCe Bratislava.">
 <meta name="theme-color" content="#050505">
-<link rel="icon" type="image/png" href="assets/logos/ful-mark-white.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700;800&family=Saira+Extra+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=202612031928">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/logos/ful-mark-64.png">
+<link rel="apple-touch-icon" href="assets/logos/ful-mark-white.png">
+<link rel="preload" href="assets/saira/saira-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/saira/saira-ec-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="canonical" href="https://ful.upcba.sk/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FULka">
+<meta property="og:locale" content="sk_SK">
+<meta property="og:url" content="https://ful.upcba.sk/">
+<meta property="og:title" content="FULka – Florbalová Upece Liga">
+<meta property="og:description" content="Výsledky, rozpis, tabuľka, kanadské bodovanie a playoff florbalovej ligy FULka v UPeCe Bratislava.">
+<meta property="og:image" content="https://ful.upcba.sk/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo FULka – Florbalová Upece Liga">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="styles.css?v=202612040545">
 </head>
 <body>
 <div id="top" class="page">
-  <div id="app"><p class="msg">Načítavam FULku…</p></div>
+  <div id="app">
+    <div class="sr"><h1>FULka – Florbalová Upece Liga</h1>
+      <p>FULka je florbalová liga Univerzitného pastoračného centra sv. Jozefa Freinademetza v Bratislave (UPeCe). Tímy nesú mená miest v UPeCe.
+        Na stránke sú výsledky, rozpis zápasov, tabuľka, kanadské bodovanie, playoff a archív sezón.</p>
+      <p><a href="hra/">Hráč dňa – modlitba a zberateľské karty</a> · <a href="api/">Dáta pre vývojárov (API)</a> · <a href="https://www.upcba.sk/">UPeCe Bratislava</a></p></div>
+    <p class="msg">Načítavam FULku…</p></div>
   <noscript><p class="msg">Stránka FULky potrebuje zapnutý JavaScript.</p></noscript>
 </div>
-<script src="config.js?v=202612031928"></script>
-<script src="db.js?v=202612031928"></script>
-<script src="photos.js?v=202612031928"></script>
-<script src="logic.js?v=202612031928"></script>
-<script src="hra/cards.js?v=202612031928"></script>
-<script src="upece.js?v=202612031928"></script>
-<script src="render.js?v=202612031928"></script>
+<script defer src="config.js?v=202612040545"></script>
+<script defer src="db.js?v=202612040545"></script>
+<script defer src="photos.js?v=202612040545"></script>
+<script defer src="logic.js?v=202612040545"></script>
+<script defer src="hra/cards.js?v=202612040545"></script>
+<script defer src="upece.js?v=202612040545"></script>
+<script defer src="render.js?v=202612040545"></script>
 </body>
 </html>

@@ -12,3 +12,6 @@ assets/fonts/
 
 # lokálne testovacie knižnice (tools/setup.sh)
 tools/.cache/
+
+# Lighthouse reporty (lokálne)
+ful.upcba.sk-*.json

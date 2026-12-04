@@ -447,6 +447,32 @@
   // pripravovaná sezóna smie mať 0 tímov (pribúdajú postupne), prebiehajúca a skončená potrebuje aspoň 2
   const seasonTeamsError = (state, n) => (state !== "soon" && n < 2 ? "Prebiehajúca alebo skončená sezóna potrebuje aspoň 2 tímy." : "");
 
+  /* ---------- SEO: štruktúrované dáta (schema.org JSON-LD) – liga a zápasy sezóny, pre vyhľadávače, na stránke neviditeľné ---------- */
+  const SEO = { site: "https://ful.upcba.sk/", upece: "https://www.upcba.sk/" };
+  const STAGE_NAMES = { SF1: "Semifinále", SF2: "Semifinále", B3: "Zápas o 3. miesto", F: "Finále" };
+  // sezóna + zápasy (s doplnenými tímami playoff) + tímy { id: { name, svg } } + adresa stránky → objekt JSON-LD
+  function jsonLd(season, matches, gm, T, url) {
+    const abs = (p) => new URL(p, SEO.site).href;
+    const org = { "@type": "SportsOrganization", "@id": SEO.site + "#liga", name: "FULka", alternateName: "Florbalová Upece Liga",
+      sport: "Floorball", url: SEO.site, logo: abs("assets/logos/ful-mark-white.png"),
+      sponsor: { "@type": "Organization", name: "UPeCe Bratislava", url: SEO.upece } };
+    const place = { "@type": "Place", name: "UPeCe Bratislava", address: { "@type": "PostalAddress", addressLocality: "Bratislava", addressCountry: "SK" } };
+    const team = (t) => Object.assign({ "@type": "SportsTeam", name: t.name, sport: "Floorball" }, t.svg ? { logo: abs(t.svg) } : {});
+    const events = matches.filter((m) => m.starts_at && T[m.home_id] && T[m.away_id]).map((m) => {
+      const h = T[m.home_id], a = T[m.away_id];
+      const stage = m.stage === "R" ? (m.round ? `${m.round}. kolo` : "") : STAGE_NAMES[m.stage] || "";
+      const sc = isPlayed(m) ? score(gm[m.id]) : null;
+      return Object.assign({ "@type": "SportsEvent", name: `${h.name} – ${a.name}`,
+        description: [season.name, stage, sc ? `výsledok ${sc.h}:${sc.a}` : ""].filter(Boolean).join(" · "),
+        startDate: m.starts_at, sport: "Floorball", url, location: place, organizer: { "@id": org["@id"] },
+        homeTeam: team(h), awayTeam: team(a), competitor: [team(h), team(a)],
+        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+        eventStatus: m.moved ? "https://schema.org/EventRescheduled" : "https://schema.org/EventScheduled" },
+        m.moved && m.orig_starts_at ? { previousStartDate: m.orig_starts_at } : {});
+    });
+    return { "@context": "https://schema.org", "@graph": [org].concat(events) };
+  }
+
   /* ---------- Drobnosti ---------- */
   const initials = (name) => name.split(" ").filter(Boolean).map((x) => x[0]).join("").slice(0, 2).toUpperCase();
   const settingsOf = (data) => Object.assign({}, DEFAULTS, data || {});
@@ -464,6 +490,7 @@
     validateMatch, compareData, initials, settingsOf, peekLimit, peekVisible,
     draftOf, rowOf, goalRowsOf, slug, playerId, shortName, shiftTime, longDate, monthDays,
     SEASON_STEPS, seasonSteps, nextStep, stepDate, seasonTeamsError,
+    SEO, jsonLd,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = Logic;
   else window.Logic = Logic;

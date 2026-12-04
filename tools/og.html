@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- Obrázok pre zdieľanie odkazu (Open Graph, 1200×630) → assets/og.png:
+     H=630 CLIP=0,0,1200,630 node tools/shot.js "http://127.0.0.1:8770/fulka/tools/og.html" 1200 assets/og.png -->
+<html lang="sk"><head><meta charset="utf-8"><link rel="stylesheet" href="../styles.css">
+<style>
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  .og { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #050505; font-family: var(--fc); }
+  .og .f { position: absolute; inset: 0; }
+  .og .t { position: absolute; left: 470px; top: 150px; display: flex; flex-direction: column; gap: 18px; }
+  .og b { font-weight: 900; font-size: 220px; line-height: 0.8; transform: skewX(-8deg); transform-origin: left bottom; }
+  .og span { font-weight: 800; font-size: 46px; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; }
+  .og small { margin-top: 26px; font-family: "Saira", sans-serif; font-weight: 600; font-size: 28px; letter-spacing: 0.04em; color: var(--fg-3); }
+  .og small i { font-style: normal; color: #00a8b5; }
+  .og img { position: absolute; left: 70px; top: 135px; width: 360px; height: 360px; }
+</style></head>
+<body><div class="og">
+  <div class="f" style="background:linear-gradient(150deg, #2A2A2A 0%, #0E0E0E 70%);clip-path:polygon(0 0, 46% 0, 34% 48%, 40% 52%, 26% 100%, 0 100%)"></div>
+  <div class="f" style="background:repeating-linear-gradient(-62deg, rgba(255,255,255,0.03) 0 2px, rgba(0,0,0,0) 2px 16px)"></div>
+  <img src="../assets/logos/ful_bez_pozadia.svg" alt="">
+  <div class="t"><b>FULka</b><span>Florbalová Upece Liga</span><small>ful.upcba.sk · <i>UPeCe Bratislava</i></small></div>
+</div></body></html>

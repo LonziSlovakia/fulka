@@ -3,7 +3,7 @@
 Všeobecné pravidlá o Lonzim sú v `~/.claude/CLAUDE.md`. Tu je iba to, čo platí pre FULka.
 **Tento súbor udržiavaj živý:** po každej zmene, ktorá mení správanie alebo dohodu, ho uprav v tom istom commite.
 Neplatné veci zmaž, históriu nedumpuj. (Pôvodné zadanie `HANDOFF.md` je zmazané 20. 11. 2026 – všetko podstatné je tu a v kóde.)
-Stav k 3. 12. 2026.
+Stav k 4. 12. 2026.
 
 ## Pravidlá projektu
 
@@ -36,7 +36,7 @@ Stav k 3. 12. 2026.
 
 | Súbor | Čo robí |
 |---|---|
-| `index.html` | kostra; načíta `config.js`, `db.js`, `photos.js`, `logic.js`, `hra/cards.js` (pásik Hráč dňa), `upece.js`, `render.js` |
+| `index.html` | kostra; načíta (s `defer`) `config.js`, `db.js`, `photos.js`, `logic.js`, `hra/cards.js` (pásik Hráč dňa), `upece.js`, `render.js`; v hlavičke canonical + Open Graph (`assets/og.png`), v `#app` skrytý (`.sr`) statický popis ligy pre vyhľadávače (render ho prepíše) |
 | `config.js` | URL + publishable key (verejné) |
 | `db.js` | fetch klient: načítanie všetkých 8 tabuliek (sezóny `select=*`, aby fungovalo pred aj po pridaní stĺpcov) + cache v `localStorage` (`fulka-data-v1`), prihlásenie s obnovou tokenu (`fulka-session-v1`), `upsert(kind, rows, key)`, `remove(kind, where, maybe)` (where aj `{ seq: { gt: 3 } }`), `upload`, `photoUrl`, zálohy `backups/backupData/backup/restore/restoreFile` |
 | `photos.js` | fotky počas načítania (web aj hra): `Photos.ld(src)` = trieda `ld` (+ `ok`, keď už bola načítaná), `Photos.ghost(style, skeleton)` = silueta; zachytí load/error na celom dokumente; vzhľad `img.ld`, `.skel` v `styles.css` |
@@ -52,7 +52,7 @@ Stav k 3. 12. 2026.
 | `styles.css` | vzhľad webu, tokeny ako CSS premenné, tímové farby cez `--c --d --ink`, layout cez container queries |
 | `hra/` | **Hra** `ful.upcba.sk/hra/` (v menu webu „Hráč dňa“): `index.html`, `cards.js` (čisté funkcie kariet, testované), `hra.js` (vykreslenie, balík, modlitby), `hra.css` |
 | `api/` | **Verejné API** `ful.upcba.sk/api/` (3. 12. 2026): `index.html`, `api.js` (návod, filtre, pri každej tabuľke stĺpce naživo + „Vyskúšať“), `api.css`, `tables.js` (popis tabuliek a stĺpcov + čisté funkcie, testované), `openapi.json` (robí ho `node tools/openapi.js`, ručne nemeniť) |
-| `tests/*.test.js` | `node --test tests/*.test.js` (111 testov: `logic` 53, `upece` 14, `board` 25, `hra` 15, `api` 4; `node --test tests/` na Node 22 nejde) |
+| `tests/*.test.js` | `node --test tests/*.test.js` (112 testov: `logic` 54, `upece` 14, `board` 25, `hra` 15, `api` 4; `node --test tests/` na Node 22 nejde) |
 | `tools/` | lokálne testovanie v prehliadači (nižšie) |
 | `design/` | pôvodné návrhy webu a admina (predloha) |
 | `assets/logos` | SVG logá tímov, FUL, `upece.png`, `supabase.svg`, `ufl.svg` + `ufl-lesk.svg` (logo UFL obkreslené pre tajnú kartu, lesk = maska lesklých častí), `verbisti.svg` (zlaté logo verbistov pre tajnú kartu), `veniec.svg` (veniec za celú kolekciu) · `assets/anim` animované logá (WebP, bezstratovo z GIF) · `assets/gif` pôvodné GIF (zdroj pre `tools/webp-smooth.py`) |
@@ -72,7 +72,8 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
 ## Rozhodnutia (dohodnuté s Lonzim)
 
 - **Farby tímov ostávajú podľa návrhu**, nie odtiene z plagátov (raz som ich zle zmenil, Lonzi chcel pôvodné – „tie farby na webe by som nič nemenil“).
-- **Písmo Saira.** Platené PP Monument Extended Lonzi zrušil (20. 11. 2026) – kód je z webu preč; súbory v `assets/fonts/` sú iba lokálne a v gitignore, nikdy ich necommitovať.
+- **Písmo Saira** (OFL) je od 4. 12. 2026 **na našom webe** v `assets/saira/` (`@font-face` na začiatku `styles.css`, licencie `OFL-*.txt`), nie z Google Fonts – Google CSS blokovalo prvé vykreslenie (~0,8 s na mobile). Saira je premenlivá (1 súbor na 400–800), Extra Condensed súbor na hrúbku; latin + latin-ext (bez vietnamčiny). Preload iba `saira-latin` a `saira-ec-900-latin`.
+  Platené PP Monument Extended Lonzi zrušil (20. 11. 2026) – kód je z webu preč; súbory v `assets/fonts/` sú iba lokálne a v gitignore, nikdy ich necommitovať.
 - Banner: najbližšie neodohrané zápasy (počet `bannerCount`); zápas ostáva, kým ho admin neoznačí ako odohraný (bez časovej tolerancie).
   Bez presného termínu ukáže týždeň (`window_from–to`) a „termín sa doplní“. Playoff na banneri až keď sú tímy isté (`fixed`); sezóna bez zápasov
   základnej časti nemá „dohranú“ základnú časť (inak by sa SF nasadilo abecedne). Strelec ≠ asistent v tom istom góle (kontrola pri uložení).
@@ -243,6 +244,13 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
   fotka alebo logo tímu, podklad vo farbe tímu končí za kartou), „Hráč dňa“ + meno, „Dnešná modlitba“ + názov, „Pomodli sa →“; celý je odkaz na `hra/#dnes`. Na mobile: karta | meno a pod ním modlitba | šípka.
   Zmizne po **`peekViews`** otvoreniach webu za deň (admin → Nastavenia, za „Z UPeCe“; **0 = nikdy, predvolené** – Lonzi 26. 11.; počítadlo localStorage `fulka-hra-pasik` = `{ d, n }`, `L.peekVisible`). Hráč, karta a modlitba sa rátajú z `hra/cards.js` (načíta ho `index.html`) → rovnaké ako v hre.
 - Menu: všetky odkazy sivé, biele iba pri prejdení myšou – aj „Hráč dňa“ (predtým bol stále biely; Lonzi 26. 11. chcel ako ostatné).
+- **SEO a Lighthouse (4. 12. 2026, podľa Lonziho reportov mobil 0,77 / desktop 0,97):**
+  - Malé verzie obrázkov: logo v hlavičke/päte/admine `assets/logos/ful-mark-160.webp` (5 kB namiesto 49 kB PNG), ikonka `ful-mark-64.png`, UPeCe v Z UPeCe `upece-320.webp`. Veľké `ful-mark-white.png` ostáva pre tabuľu (projektor), `apple-touch-icon` a JSON-LD. Obrázky v päte majú `width/height` a `loading="lazy"`.
+  - Sémantika: celý obsah sezóny je v jednom `<main>` (v `render()`; časti vnútri sú `div.wrap.main`), Z UPeCe je `<aside>`, nadpisy `.up-h` sú `h2` (vyzerajú rovnako). Prebiehajúca a skončená sezóna majú skrytý `<h1 class="sr">FULka – názov</h1>` (`pageTitle`), pripravovaná má viditeľný h1. Odkazy `.brand` a `.peek` nemajú `aria-label` (názov = viditeľný text). Hra a API majú tiež `<main>`.
+  - **Kontrast nápisu „Z UPeCe“ (`.up-kick`) Lonzi nechce meniť** (Lighthouse ho hlási, nevadí). Varovanie „deprecations“ je zo skriptu Cloudflare (`/cdn-cgi/challenge-platform`), nie naše. Minifikáciu nerobíme (bez buildu). Cache 4 h nastavuje Cloudflare, nie my.
+  - `render.js` `seo(c)`: kanonická adresa = `https://ful.upcba.sk/` + `?sezona=…` (iba pri inej než predvolenej sezóne; ladiace parametre ako `?fotky` sa zahodia) a JSON-LD `<script id="ld">` z `L.jsonLd` (`logic.js`, testované): SportsOrganization FULka + SportsEvent pre zápasy sezóny s termínom a oboma tímami (výsledok v popise, presunutý = EventRescheduled). Miesto je iba „UPeCe Bratislava, Bratislava“ (presnú adresu nemáme).
+  - Open Graph / Twitter karta: `assets/og.png` (1200×630) robí `tools/og.html` (príkaz v komentári súboru). Hra a API majú vlastné canonical + OG, tabuľa `noindex`.
+  - Nie je (čaká na Lonziho, balík A): Google Search Console (overenie súborom alebo DNS) a `sitemap.xml`. `robots.txt` robí Cloudflare. Logo Ants v DB je 512 px PNG (50 kB) – menšie by musel nahrať Lonzi v admine.
 - Päta: odkaz na UPeCe Bratislava (upcba.sk, biele logo) a Supabase (supabase.com, „Dáta, fotky a prihlásenie bežia na Supabase“); vpravo „Dáta pre vývojárov“ (`/api/`) a Admin.
 
 ## Ako testovať (bez zápisu do databázy)

@@ -135,12 +135,12 @@
   /* ---------- Hlavička a päta ---------- */
   function header() {
     return `<header class="top"><div class="wrap top-in">
-      <a class="brand${S.save.w ? " wreath" : ""}" href="../" aria-label="FULka – späť na web"><img src="../assets/logos/ful-mark-white.png" alt="">
+      <a class="brand${S.save.w ? " wreath" : ""}" href="../"><img src="../assets/logos/ful-mark-160.webp" alt="" width="52" height="52">
         <span class="brand-name"><b>FULka</b><small>Hra · karty a modlitba</small></span></a>
       <nav class="nav" aria-label="Hra"><a href="#dnes">Hráč dňa</a><a href="#balik">Balík</a><a href="#kolekcia">Kolekcia${tradeable() ? BANG : ""}</a></nav></div></header>`;
   }
   function footer() {
-    return `<footer class="foot"><div class="wrap foot-in"><img src="../assets/logos/ful-mark-white.png" alt="">
+    return `<footer class="foot"><div class="wrap foot-in"><img src="../assets/logos/ful-mark-160.webp" alt="" width="36" height="36" loading="lazy">
       <span class="t">FULka · Hra · karty sa ukladajú iba v tomto prehliadači</span>
       <a class="admin" href="../">Späť na web ${ARROW}</a></div></footer>`;
   }
@@ -245,7 +245,7 @@
 
   /* ---------- Vykreslenie ---------- */
   function render() {
-    app.innerHTML = header() + daySec() + packSec() + collectionSec() + footer();
+    app.innerHTML = header() + `<main>${daySec()}${packSec()}${collectionSec()}</main>` + footer();
   }
   function setData(d) {
     S.data = d;
