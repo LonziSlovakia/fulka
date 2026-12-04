@@ -748,7 +748,8 @@
   const pageTitle = (c) => (c.cur.state === "soon" ? "" : `<h1 class="sr">FULka – ${esc(c.cur.name)}</h1>`);
   // kanonická adresa = adresa sezóny bez ladiacich parametrov (?edit, ?fotky…); JSON-LD = liga + zápasy sezóny (schema.org)
   function seo(c) {
-    const canon = L.SEO.site + new URL(seasonUrl(c.cur.id), location.href).search; // iba ?sezona=…, nie cesta (lokálne /fulka/)
+    const sez = new URL(seasonUrl(c.cur.id), location.href).searchParams.get(SEASON_KEY); // iba ?sezona=…, nič iné z adresy
+    const canon = L.SEO.site + (sez ? `?${SEASON_KEY}=${encodeURIComponent(sez)}` : "");
     let link = document.querySelector('link[rel="canonical"]');
     if (!link) { link = document.createElement("link"); link.rel = "canonical"; document.head.appendChild(link); }
     link.href = canon;
