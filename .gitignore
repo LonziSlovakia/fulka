@@ -15,3 +15,6 @@ tools/.cache/
 
 # Lighthouse reporty (lokálne)
 ful.upcba.sk-*.json
+
+# odovzdávka kontextu pre Claude (lokálne)
+.claude/
