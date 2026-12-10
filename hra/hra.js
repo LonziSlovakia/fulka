@@ -299,6 +299,7 @@
   // „Rovno“ = poloha, v ktorej telefón držíš: základ sa jej pomaly prispôsobuje (podrží sa naklonený → karta sa za ~2 s vráti). Iba karty, ktoré vidno.
   const gyro = { on: false, x: 0, y: 0, bx: null, by: null, frame: 0, last: "" };
   const GYRO_MAX = 16; // o koľko stupňov treba telefón nakloniť na plný náklon karty
+  const GYRO_RY = 15, GYRO_RX = 12; // plný náklon karty (stupne); väčší než myšou 11/9 (Lonzi 10. 12.)
   const clamp1 = (v) => Math.max(-1, Math.min(1, v));
   function gyroPaint() {
     gyro.frame = 0;
@@ -309,8 +310,8 @@
     const cards = layer.hidden ? app.querySelectorAll(".day-card .fc, .cl-card.vis .fc, .mini.vis .fc") : layer.querySelectorAll(".op-card .fc:not(.back)");
     cards.forEach((el) => {
       el.classList.add("gyro");
-      el.style.setProperty("--ry", `${(-nx * 11).toFixed(2)}deg`); // doprava/doľava proti telefónu
-      el.style.setProperty("--rx", `${(ny * 9).toFixed(2)}deg`); // nadvihnutý vrch telefónu → vrch karty dole
+      el.style.setProperty("--ry", `${(-nx * GYRO_RY).toFixed(2)}deg`); // doprava/doľava proti telefónu
+      el.style.setProperty("--rx", `${(ny * GYRO_RX).toFixed(2)}deg`); // nadvihnutý vrch telefónu → vrch karty dole
     });
   }
   function onOrient(e) {

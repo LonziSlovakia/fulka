@@ -209,7 +209,7 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
     Lonziho stav po 13 dňoch (celé E/R/C, 1 legendary, 0 tajných) má ~8 % hráčov → smola, nie chyba; nič sa nemenilo.
   - Na mobile bez modrého prebliku pri ťuknutí (`-webkit-tap-highlight-color: transparent` na `.hra` a `.layer`).
   - **Gyroskop (3. 12. 2026, predtým 26. 11. iba lesk – Lonzimu sa to nepáčilo):** na dotykovom zariadení sa podľa náklonu telefónu (`deviceorientation`) **nakláňa karta, do protismeru v oboch osiach** (telefón doprava → karta doľava, nadvihnutý vrch telefónu → vrch karty dole; Lonzi vybral 3. 12. z 4 variantov na mobile, demo zmazané),
-    **lesk beží sám** ako na počítači (trieda `gyro` + `--rx/--ry`, nie `tilting`, ktorá lesk viaže na `--hx`). Prst nakláňa iba bez gyroskopu. Na počítači: lesk sám, myš nakláňa kartu a ťahá lesk.
+    plný náklon karty 15° / 12° (`GYRO_RY/RX`, väčší než myšou 11° / 9°; Lonzi 10. 12. chcel trochu viac), **lesk beží sám** ako na počítači (trieda `gyro` + `--rx/--ry`, nie `tilting`, ktorá lesk viaže na `--hx`). Prst nakláňa iba bez gyroskopu. Na počítači: lesk sám, myš nakláňa kartu a ťahá lesk.
     „Rovno“ = ako telefón držíš (základ sa pomaly prispôsobí, ~2 s). Iba viditeľné karty (hráč dňa, `.vis` v kolekcii, karta vo vrstve).
     iPhone pýta povolenie „pohyb a orientácia“ pri prvom ťuknutí na stránke (Safari to inak nedovolí). Simulácia: `TOUCH=1 node tools/shot.js …` + `dispatchEvent(new DeviceOrientationEvent(…))`.
   - **Šírka stránky sa nesmie meniť:** `.fc-in` má `overflow: hidden` (odlesk `::before` inak počas animácie vytŕčal z kariet → stránka bola na chvíľu širšia, na mobile sa oddialila),
