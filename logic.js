@@ -17,6 +17,8 @@
     gameOdds: "short",
     // pásik „Hráč dňa“ pod hlavičkou: po koľkých otvoreniach webu za deň zmizne (0 = nezmizne nikdy)
     peekViews: 0,
+    // dĺžka zápasu v minútach – iba pre Google (koniec zápasu v štruktúrovaných dátach); zvyčajne 8 min (Lonzi 15. 12.)
+    matchMinutes: 8,
     upeceOffer: [
       { t: "Sv. omše a spoveď", d: "Denne v kaplnke, spoveď cez online rezerváciu" },
       { t: "Florbal a športy", d: "Utorok a piatok po omši, telocvičňa na Šturáku" },
@@ -451,11 +453,19 @@
   const SEO = { site: "https://ful.upcba.sk/", upece: "https://www.upcba.sk/" };
   const STAGE_NAMES = { SF1: "Semifinále", SF2: "Semifinále", B3: "Zápas o 3. miesto", F: "Finále" };
   // sezóna + zápasy (s doplnenými tímami playoff) + tímy { id: { name, svg } } + adresa stránky → objekt JSON-LD
-  function jsonLd(season, matches, gm, T, url) {
+  // dĺžka zápasu z nastavení → celé číslo 1–240 minút (nezmysel = predvolených 8)
+  const matchMinutes = (v) => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n >= 1 ? Math.min(240, n) : DEFAULTS.matchMinutes; };
+  const plusMinutes = (iso, min) => new Date(Date.parse(iso) + min * 60000).toISOString().replace(".000Z", "Z");
+
+  // minutes = dĺžka zápasu (endDate); vstup pre divákov je zadarmo (offers s cenou 0, Lonzi 15. 12.)
+  function jsonLd(season, matches, gm, T, url, minutes) {
     const abs = (p) => new URL(p, SEO.site).href;
     const org = { "@type": "SportsOrganization", "@id": SEO.site + "#liga", name: "FULka", alternateName: "Florbalová Upece Liga",
       sport: "Floorball", url: SEO.site, logo: abs("assets/logos/ful-mark-white.png"),
       sponsor: { "@type": "Organization", name: "UPeCe Bratislava", url: SEO.upece } };
+    const image = [abs("assets/og.png")];
+    const free = { "@type": "Offer", price: 0, priceCurrency: "EUR", availability: "https://schema.org/InStock", url };
+    const min = matchMinutes(minutes);
     const place = { "@type": "Place", name: "UPeCe Bratislava", address: { "@type": "PostalAddress", addressLocality: "Bratislava", addressCountry: "SK" } };
     const team = (t) => Object.assign({ "@type": "SportsTeam", name: t.name, sport: "Floorball" }, t.svg ? { logo: abs(t.svg) } : {});
     const events = matches.filter((m) => m.starts_at && T[m.home_id] && T[m.away_id]).map((m) => {
@@ -464,8 +474,9 @@
       const sc = isPlayed(m) ? score(gm[m.id]) : null;
       return Object.assign({ "@type": "SportsEvent", name: `${h.name} – ${a.name}`,
         description: [season.name, stage, sc ? `výsledok ${sc.h}:${sc.a}` : ""].filter(Boolean).join(" · "),
-        startDate: m.starts_at, sport: "Floorball", url, location: place, organizer: { "@id": org["@id"] },
-        homeTeam: team(h), awayTeam: team(a), competitor: [team(h), team(a)],
+        startDate: m.starts_at, endDate: plusMinutes(m.starts_at, min), sport: "Floorball", url, image, location: place, organizer: { "@id": org["@id"] },
+        homeTeam: team(h), awayTeam: team(a), competitor: [team(h), team(a)], performer: [team(h), team(a)],
+        isAccessibleForFree: true, offers: free,
         eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
         eventStatus: m.moved ? "https://schema.org/EventRescheduled" : "https://schema.org/EventScheduled" },
         m.moved && m.orig_starts_at ? { previousStartDate: m.orig_starts_at } : {});
@@ -490,7 +501,7 @@
     validateMatch, compareData, initials, settingsOf, peekLimit, peekVisible,
     draftOf, rowOf, goalRowsOf, slug, playerId, shortName, shiftTime, longDate, monthDays,
     SEASON_STEPS, seasonSteps, nextStep, stepDate, seasonTeamsError,
-    SEO, jsonLd,
+    SEO, jsonLd, matchMinutes,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = Logic;
   else window.Logic = Logic;

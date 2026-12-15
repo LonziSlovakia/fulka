@@ -52,7 +52,7 @@ Stav k 4. 12. 2026.
 | `styles.css` | vzhľad webu, tokeny ako CSS premenné, tímové farby cez `--c --d --ink`, layout cez container queries |
 | `hra/` | **Hra** `ful.upcba.sk/hra/` (v menu webu „Hráč dňa“): `index.html`, `cards.js` (čisté funkcie kariet, testované), `hra.js` (vykreslenie, balík, modlitby), `hra.css` |
 | `api/` | **Verejné API** `ful.upcba.sk/api/` (3. 12. 2026): `index.html`, `api.js` (návod, filtre, pri každej tabuľke stĺpce naživo + „Vyskúšať“), `api.css`, `tables.js` (popis tabuliek a stĺpcov + čisté funkcie, testované), `openapi.json` (robí ho `node tools/openapi.js`, ručne nemeniť) |
-| `tests/*.test.js` | `node --test tests/*.test.js` (118 testov: `logic` 54, `upece` 14, `board` 25, `hra` 19, `api` 4, `sitemap` 2; `node --test tests/` na Node 22 nejde) |
+| `tests/*.test.js` | `node --test tests/*.test.js` (119 testov: `logic` 55, `upece` 14, `board` 25, `hra` 19, `api` 4, `sitemap` 2; `node --test tests/` na Node 22 nejde) |
 | `tools/` | lokálne testovanie v prehliadači (nižšie) |
 | `design/` | pôvodné návrhy webu a admina (predloha) |
 | `assets/logos` | SVG logá tímov, FUL, `upece.png`, `supabase.svg`, `ufl.svg` + `ufl-lesk.svg` (logo UFL obkreslené pre tajnú kartu, lesk = maska lesklých častí), `verbisti.svg` (zlaté logo verbistov pre tajnú kartu), `veniec.svg` (veniec za celú kolekciu) · `assets/anim` animované logá (WebP, bezstratovo z GIF) · `assets/gif` pôvodné GIF (zdroj pre `tools/webp-smooth.py`) |
@@ -65,7 +65,8 @@ Stav k 4. 12. 2026.
 `scorerOrder` (predvolene `goals`) · `scorerTies` "shared"/"alpha"/"team" (predvolene shared) ·
 `upece` true/false (sekcia Z UPeCe) · `upeceHours` text pod názvom UPeCe · `upeceOffer` zoznam `{t, d}` pre „Viac než florbal“ ·
 `gameOdds` "short"/"full"/"none" (hra: šance pri balíku, admin → Hra) ·
-`peekViews` 0–99 (pásik Hráč dňa zmizne po N otvoreniach webu za deň; **0 = nezmizne nikdy, predvolené**; admin → Nastavenia).
+`peekViews` 0–99 (pásik Hráč dňa zmizne po N otvoreniach webu za deň; **0 = nezmizne nikdy, predvolené**; admin → Nastavenia) ·
+`matchMinutes` 1–240, predvolené 8 (dĺžka zápasu iba pre Google = `endDate` v JSON-LD; admin → Nastavenia → „Dĺžka zápasu (pre Google)“, na webe sa nezobrazuje).
 
 Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|siroke`, `?upece=ano|nie`; v hre `hra/?sance=kratko|popis|nie`.
 
@@ -93,7 +94,7 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
   Jedna fotka → výrez hlavy a avatar sa vyrobia samé. Fotky kapitánov sú nahraté. Ukazujú sa pri kapitánoch v Tímoch a v bodovaní.
 - Nové tímy: logo do bucketu `timy/<id>/logo.*` (bucket berie iba PNG/JPG/WebP, nie SVG).
 - Admin: zápas, sezóna a nastavenia sa ukladajú tlačidlom; súpiska hneď. Po uložení sa všetko znova načíta z DB. Mazanie (zápas, hráč, tím zo sezóny)
-  potvrdí vlastný dialóg s rozmazaným pozadím. Poradie v Nastaveniach: banner → náhľad banneru → fotky → rozloženie → Z UPeCe → pásik Hráč dňa → kritériá → Uložiť dole.
+  potvrdí vlastný dialóg s rozmazaným pozadím. Poradie v Nastaveniach: banner → náhľad banneru → fotky → rozloženie → Z UPeCe → pásik Hráč dňa → dĺžka zápasu → kritériá → Uložiť dole.
 - Časy v admine: rýchle voľby 19:00 / 20:15 / 21:00 / 21:15 a ±15 min.
 - **Skončená sezóna** má na konci aj sekciu **Tímy** (súpisky s kapitánmi a fotkami ako prebiehajúca, `teams(c, hint)`), v menu „Tímy“ (Lonzi 25. 11.).
 - **Sezóna v adrese:** `?sezona=z26` pri inej než predvolenej sezóne (predvolená = prebiehajúca, inak najnovšia → adresa bez parametra). Obnovenie a poslaný odkaz
@@ -250,6 +251,8 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
   - Sémantika: celý obsah sezóny je v jednom `<main>` (v `render()`; časti vnútri sú `div.wrap.main`), Z UPeCe je `<aside>`, nadpisy `.up-h` sú `h2` (vyzerajú rovnako). Prebiehajúca a skončená sezóna majú skrytý `<h1 class="sr">FULka – názov</h1>` (`pageTitle`), pripravovaná má viditeľný h1. Odkazy `.brand` a `.peek` nemajú `aria-label` (názov = viditeľný text). Hra a API majú tiež `<main>`.
   - **Kontrast nápisu „Z UPeCe“ (`.up-kick`) Lonzi nechce meniť** (Lighthouse ho hlási, nevadí). Varovanie „deprecations“ je zo skriptu Cloudflare (`/cdn-cgi/challenge-platform`), nie naše. Minifikáciu nerobíme (bez buildu). Cache 4 h nastavuje Cloudflare, nie my.
   - `render.js` `seo(c)`: kanonická adresa = `https://ful.upcba.sk/` + `?sezona=…` (iba pri inej než predvolenej sezóne; ladiace parametre ako `?fotky` sa zahodia) a JSON-LD `<script id="ld">` z `L.jsonLd` (`logic.js`, testované): SportsOrganization FULka + SportsEvent pre zápasy sezóny s termínom a oboma tímami (výsledok v popise, presunutý = EventRescheduled). Miesto je iba „UPeCe Bratislava, Bratislava“ (presnú adresu nemáme).
+    Od 15. 12. aj odporúčané polia, ktoré Search Console hlásil (7. 12.): `endDate` = začiatok + `matchMinutes`, `performer` = oba tímy, `image` = `assets/og.png`, `offers` cena 0 EUR + `isAccessibleForFree` (vstup pre divákov je zadarmo – Lonzi 15. 12.).
+    Search Console „Alternatívna stránka so správnou kanonickou značkou“ = úmyselné (napr. stará adresa github.io), „Objavené – nie je v indexe“ = Google ešte neprehľadal, iba počkať.
   - Open Graph / Twitter karta: `assets/og.png` (1200×630) robí `tools/og.html` (príkaz v komentári súboru). Hra a API majú vlastné canonical + OG, tabuľa `noindex`.
     Vzhľad: logo FULky v modrom štvorci ako na stránke Pripravujeme (Lonzi vybral 4. 12. zo 4 variantov).
   - **`sitemap.xml`** (hlavná adresa, `?sezona=` ostatných sezón, `hra/`, `api/`) robí `node tools/sitemap.js sitemap.xml` zo sezón v DB (rovnaké pravidlo ako canonical; test `tests/sitemap.test.js`). Spúšťa ho aj Action `kalendar.yml` (krok „Sitemap zo sezón“, `continue-on-error`) a commitne pri zmene → nová sezóna sa do sitemap dostane sama.

@@ -604,4 +604,14 @@ test("JSON-LD: liga + iba zápasy s termínom a oboma tímami, výsledok a presu
   assert.equal(ev[1].eventStatus, "https://schema.org/EventRescheduled");
   assert.equal(ev[1].previousStartDate, "2026-12-03T20:15:00+00:00");
   assert.equal(ev[1].description, "Zimná 2026 · Finále");
+  // odporúčané polia Googlu: koniec (predvolených 8 min), tímy, obrázok, vstup zadarmo
+  assert.equal(ev[0].endDate, "2026-11-05T20:23:00Z");
+  assert.deepEqual(ev[0].performer.map((p) => p.name), ["Giants", "Brewers"]);
+  assert.deepEqual(ev[0].image, ["https://ful.upcba.sk/assets/og.png"]);
+  assert.equal(ev[0].offers.price, 0);
+  assert.equal(L.jsonLd({ name: "Z" }, ms, gm, T, "u", 50)["@graph"][1].endDate, "2026-11-05T21:05:00Z");
+});
+
+test("dĺžka zápasu: 1–240 minút, nezmysel = 8", () => {
+  assert.deepEqual([L.matchMinutes(12), L.matchMinutes("15"), L.matchMinutes(0), L.matchMinutes("x"), L.matchMinutes(999), L.matchMinutes(undefined)], [12, 15, 8, 8, 240, 8]);
 });

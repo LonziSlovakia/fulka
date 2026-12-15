@@ -755,7 +755,7 @@
     link.href = canon;
     let ld = document.getElementById("ld");
     if (!ld) { ld = document.createElement("script"); ld.type = "application/ld+json"; ld.id = "ld"; document.head.appendChild(ld); }
-    ld.textContent = JSON.stringify(L.jsonLd(c.cur, c.v.matches, c.v.gm, c.T, canon)).replace(/</g, "\\u003c");
+    ld.textContent = JSON.stringify(L.jsonLd(c.cur, c.v.matches, c.v.gm, c.T, canon, c.v.settings.matchMinutes)).replace(/</g, "\\u003c");
   }
 
   function render() {
