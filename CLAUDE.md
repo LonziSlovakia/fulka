@@ -123,7 +123,7 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
     Action sa predstaví User-Agentom **`Fulka/0.1`** (dohodnutý s kolegom z web tímu, podľa neho je výnimka vo WAF; verejný, je v repozitári) → `schedule` je zapnutý.
     Plánované spúšťanie beží od resetu 26. 11. (disable/enable), ale **nepravidelne: ~2–3× denne namiesto 8×**, s oneskorením 15 min až hodiny (GitHub `schedule` je „best effort“, pri záťaži odkladá a vynecháva). Lonzimu to stačí. Overiť: `gh run list --workflow=kalendar.yml --event schedule`.
     Voliteľne tajná hlavička `X-FULka-Token` z GitHub Secret `UPECE_KALENDAR_TOKEN` (posiela sa iba keď je nastavený) – keby web tím chcel výnimku, ktorá sa nedá napodobniť.
-    Pri chybe log vypíše `cf-ray` a `cf-mitigated` (podľa nich web tím nájde požiadavku v Cloudflare → Security → Events). Nič iné neobchádzať.
+    Keď príde HTTP 200, ale nie iCal (stalo sa raz 14. 12., ďalší beh prešiel), log vypíše hlavičky a začiatok odpovede; JSON ostane starý. Pri chybe log vypíše `cf-ray` a `cf-mitigated` (podľa nich web tím nájde požiadavku v Cloudflare → Security → Events). Nič iné neobchádzať.
     Alternatíva bez Action: **CORS hlavička** `Access-Control-Allow-Origin: https://ful.upcba.sk` na odkaz exportu → web by čítal kalendár priamo (parser presunúť z `tools/kalendar.js` do `upece.js`).
     Ručne z Lonziho počítača: **`bash tools/kalendar.sh`** (rovnaký User-Agent; stiahne, prerobí, ak sa zmenil → commit + push).
   - **Výnimočná akcia** (zvýraznená tyrkysovou) = má v tom týždni vlastný oznam s dátumom (`notice-title` „Názov D. M.“). Oznam s dátumom a časom,

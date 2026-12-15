@@ -45,7 +45,14 @@ jobs:
           if [ "$code" != "200" ]; then grep -iE "^(cf-ray|cf-mitigated|server|date):" "$RUNNER_TEMP/hlavicky.txt" || true; exit 1; fi
 
       - name: iCal → JSON
-        run: node tools/kalendar.js "$RUNNER_TEMP/upece.ics" data/upece-kalendar.json
+        run: |
+          # keď upcba.sk vráti HTTP 200, ale nie iCal (14. 12. 2026), vypísať, čo prišlo: hlavičky + začiatok odpovede (verejný obsah upcba.sk)
+          if ! node tools/kalendar.js "$RUNNER_TEMP/upece.ics" data/upece-kalendar.json; then
+            grep -iE "^(content-type|content-length|cf-ray|cf-cache-status|server|date):" "$RUNNER_TEMP/hlavicky.txt" || true
+            echo "Veľkosť odpovede: $(wc -c < "$RUNNER_TEMP/upece.ics") B, začiatok:"
+            head -c 400 "$RUNNER_TEMP/upece.ics" | tr -c '[:print:]\n' '?'; echo
+            exit 1
+          fi
 
       # mapa stránok pre vyhľadávače (adresy sezón z databázy); keď zlyhá, kalendár sa uloží aj tak
       - name: Sitemap zo sezón
