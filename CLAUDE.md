@@ -52,7 +52,7 @@ Stav k 4. 12. 2026.
 | `styles.css` | vzhľad webu, tokeny ako CSS premenné, tímové farby cez `--c --d --ink`, layout cez container queries |
 | `hra/` | **Hra** `ful.upcba.sk/hra/` (v menu webu „Hráč dňa“): `index.html`, `cards.js` (čisté funkcie kariet, testované), `hra.js` (vykreslenie, balík, modlitby), `hra.css` |
 | `api/` | **Verejné API** `ful.upcba.sk/api/` (3. 12. 2026): `index.html`, `api.js` (návod, filtre, pri každej tabuľke stĺpce naživo + „Vyskúšať“), `api.css`, `tables.js` (popis tabuliek a stĺpcov + čisté funkcie, testované), `openapi.json` (robí ho `node tools/openapi.js`, ručne nemeniť) |
-| `tests/*.test.js` | `node --test tests/*.test.js` (114 testov: `logic` 54, `upece` 14, `board` 25, `hra` 15, `api` 4, `sitemap` 2; `node --test tests/` na Node 22 nejde) |
+| `tests/*.test.js` | `node --test tests/*.test.js` (118 testov: `logic` 54, `upece` 14, `board` 25, `hra` 19, `api` 4, `sitemap` 2; `node --test tests/` na Node 22 nejde) |
 | `tools/` | lokálne testovanie v prehliadači (nižšie) |
 | `design/` | pôvodné návrhy webu a admina (predloha) |
 | `assets/logos` | SVG logá tímov, FUL, `upece.png`, `supabase.svg`, `ufl.svg` + `ufl-lesk.svg` (logo UFL obkreslené pre tajnú kartu, lesk = maska lesklých častí), `verbisti.svg` (zlaté logo verbistov pre tajnú kartu), `veniec.svg` (veniec za celú kolekciu) · `assets/anim` animované logá (WebP, bezstratovo z GIF) · `assets/gif` pôvodné GIF (zdroj pre `tools/webp-smooth.py`) |
@@ -210,7 +210,8 @@ Prepnutie iba na pozretie, bez ukladania: `?fotky=ano|nie`, `?rozlozenie=uzke|si
   - Na mobile bez modrého prebliku pri ťuknutí (`-webkit-tap-highlight-color: transparent` na `.hra` a `.layer`).
   - **Gyroskop (3. 12. 2026, predtým 26. 11. iba lesk – Lonzimu sa to nepáčilo):** na dotykovom zariadení sa podľa náklonu telefónu (`deviceorientation`) **nakláňa karta, do protismeru v oboch osiach** (telefón doprava → karta doľava, nadvihnutý vrch telefónu → vrch karty dole; Lonzi vybral 3. 12. z 4 variantov na mobile, demo zmazané),
     plný náklon karty 15° / 12° (`GYRO_RY/RX`, väčší než myšou 11° / 9°; Lonzi 10. 12. chcel trochu viac), **lesk beží sám** ako na počítači (trieda `gyro` + `--rx/--ry`, nie `tilting`, ktorá lesk viaže na `--hx`). Prst nakláňa iba bez gyroskopu. Na počítači: lesk sám, myš nakláňa kartu a ťahá lesk.
-    „Rovno“ = ako telefón držíš (základ sa pomaly prispôsobí, ~2 s). Iba viditeľné karty (hráč dňa, `.vis` v kolekcii, karta vo vrstve).
+    „Rovno“ = ako telefón držíš (základ sa pomaly prispôsobí, ~2 s). **Výpočet cez kvaternióny** (`C.orientQuat`, `C.gyroTilt` v `cards.js`, testy; 15. 12.): uhly beta/gamma sa neodčítavajú priamo, lebo pri zvislom telefóne (v ľahu) gamma skáče
+    (gimbal lock) → karty skákali a pohyb hore-dole ich točil do boku. Základ ide za telefónom časovo (`GYRO_TAU` 0,8 s, nezávisí od frekvencie senzora) a najviac `GYRO_LEASH` 24° od neho (ľahnutie si = bez skoku), po pauze > 1 s začne rovno. Iba viditeľné karty (hráč dňa, `.vis` v kolekcii, karta vo vrstve).
     iPhone pýta povolenie „pohyb a orientácia“ pri prvom ťuknutí na stránke (Safari to inak nedovolí). Simulácia: `TOUCH=1 node tools/shot.js …` + `dispatchEvent(new DeviceOrientationEvent(…))`.
   - **Šírka stránky sa nesmie meniť:** `.fc-in` má `overflow: hidden` (odlesk `::before` inak počas animácie vytŕčal z kariet → stránka bola na chvíľu širšia, na mobile sa oddialila),
     `.page.hra` `overflow-x: clip`, `html` `scrollbar-gutter: stable` (otvorenie vrstvy neposunie stránku). Kontrola: max `scrollWidth` pri kolekcii = šírka okna.

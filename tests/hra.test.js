@@ -193,3 +193,71 @@ test("výmena: 6 rovnakých kariet → 5 preč za balík, jedna ostane; balík z
   assert.equal(C.addPack(after, ["b"], "2026-11-26", true).d, "2026-11-25");
   assert.equal(C.addPack(after, ["b"], "2026-11-26").d, "2026-11-26");
 });
+
+/* ---------- Náklon telefónu (gyroskop) ---------- */
+// skutočná poloha telefónu (kvaternión) → uhly alpha/beta/gamma tak, ako ich dáva prehliadač (beta −180…180, gamma −90…90)
+function eulerOf(q) {
+  const [w, x, y, z] = q;
+  const R = [
+    [1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
+    [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
+    [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)],
+  ];
+  const deg = 180 / Math.PI;
+  let g = Math.atan(-R[2][0] / R[2][2]) * deg;
+  const cb = R[2][2] / Math.cos(g / deg);
+  const b = Math.atan2(R[2][1], cb) * deg;
+  const m = C.orientQuat(0, b, g); // alpha = to, čo ostane
+  const r = (p, q2) => [p[0] * q2[0] - p[1] * q2[1] - p[2] * q2[2] - p[3] * q2[3], p[0] * q2[1] + p[1] * q2[0] + p[2] * q2[3] - p[3] * q2[2],
+    p[0] * q2[2] - p[1] * q2[3] + p[2] * q2[0] + p[3] * q2[1], p[0] * q2[3] + p[1] * q2[2] - p[2] * q2[1] + p[3] * q2[0]];
+  const za = r(q, [m[0], -m[1], -m[2], -m[3]]);
+  return { alpha: 2 * Math.atan2(za[3], za[0]) * deg, beta: b, gamma: g };
+}
+// prejde polohy (po 1/60 s) cez uhly prehliadača a vráti náklony karty
+function run(poses) {
+  let base = null;
+  return poses.map((q, i) => {
+    const e = eulerOf(q);
+    const t = C.gyroTilt(base, C.orientQuat(e.alpha, e.beta, e.gamma), i ? 1 / 60 : Infinity);
+    base = t.base;
+    return t;
+  });
+}
+const pose = (beta, roll, twist) => {
+  const q = (i, d) => { const v = [Math.cos(d * Math.PI / 360), 0, 0, 0]; v[i] = Math.sin(d * Math.PI / 360); return v; };
+  const mul = (p, r) => [p[0] * r[0] - p[1] * r[1] - p[2] * r[2] - p[3] * r[3], p[0] * r[1] + p[1] * r[0] + p[2] * r[3] - p[3] * r[2],
+    p[0] * r[2] - p[1] * r[3] + p[2] * r[0] + p[3] * r[1], p[0] * r[3] + p[1] * r[2] - p[2] * r[1] + p[3] * r[0]];
+  return mul(mul(q(1, beta), q(3, roll)), q(2, twist)); // naklonený dopredu, trochu pootočený ako volant, otočený okolo dlhej osi
+};
+
+test("gyroskop: telefón zvislo (v ľahu), pohyb hore-dole netočí kartu do boku", () => {
+  // beta 75° → 105° (cez zvislú polohu), telefón mierne pootočený (5°) – staré odčítanie gamma by skočilo o ~170°
+  const poses = Array.from({ length: 31 }, (_, i) => pose(75 + i, 5, 0));
+  const e0 = eulerOf(poses[14]), e1 = eulerOf(poses[16]);
+  assert.ok(Math.abs(e1.gamma - e0.gamma) > 90, "uhly prehliadača naozaj skáču");
+  const out = run(poses);
+  assert.ok(out.every((t) => Math.abs(t.x) < 3), "do boku najviac pár stupňov");
+  assert.ok(out[30].y > 12, "dopredu/dozadu sa karta nakloní");
+});
+
+test("gyroskop: náklon doľava/doprava a dopredu má správny smer", () => {
+  const twist = run([pose(50, 0, 0), pose(50, 0, 10)]);
+  assert.ok(Math.abs(twist[1].x - 10) < 0.5 && Math.abs(twist[1].y) < 0.5);
+  const tilt = run([pose(50, 0, 0), pose(60, 0, 0)]);
+  assert.ok(Math.abs(tilt[1].y - 10) < 0.5 && Math.abs(tilt[1].x) < 0.5);
+});
+
+test("gyroskop: ľahnutie si = bez skoku, karta sa vráti rovno", () => {
+  // za 1 s z 45° na 160° (ľahnutie, telefón nad hlavou), potom 3 s pokoj
+  const poses = [...Array.from({ length: 61 }, (_, i) => pose(45 + (115 * i) / 60, 3, 0)), ...Array(180).fill(pose(160, 3, 0))];
+  const out = run(poses);
+  assert.ok(out.every((t) => Math.hypot(t.x, t.y) <= C.GYRO_LEASH + 1e-6), "nikdy ďalej než vôdzka");
+  for (let i = 1; i < out.length; i++) assert.ok(Math.hypot(out[i].x - out[i - 1].x, out[i].y - out[i - 1].y) < 3, `bez skoku (krok ${i})`);
+  assert.ok(Math.hypot(out.at(-1).x, out.at(-1).y) < 1, "po chvíli rovno");
+});
+
+test("gyroskop: po dlhej prestávke začína rovno", () => {
+  const a = C.gyroTilt(null, C.orientQuat(0, 40, 0), Infinity);
+  const b = C.gyroTilt(a.base, C.orientQuat(0, 60, 10), 5);
+  assert.deepEqual([b.x, b.y], [0, 0]);
+});

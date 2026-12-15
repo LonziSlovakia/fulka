@@ -194,10 +194,53 @@
     return mine.sort((x, y) => soon(x) - soon(y) || (y.season.sort || 0) - (x.season.sort || 0))[0] || null;
   }
 
+  /* ---------- Náklon telefónu (gyroskop) ---------- */
+  // Uhly alpha/beta/gamma sa nedajú odčítať priamo: pri telefóne postavenom zvislo (beta okolo 90°, napr. v ľahu) gamma skáče o desiatky stupňov
+  // aj pri malom pohybe hore-dole (tzv. gimbal lock). Preto sa poloha telefónu zapíše ako kvaternión (otočenie v 3D bez skokov)
+  // a náklon karty = otočenie od „rovno“ (základ) v osiach telefónu.
+  const GYRO_TAU = 0.8; // s; za koľko sa základ prispôsobí novej polohe (~2 s na takmer celú cestu)
+  const GYRO_LEASH = 24; // stupne; ďalej od základu karta nejde – základ sa potiahne (ľahnutie si, otočenie telefónu → bez skoku a hneď späť)
+  const RAD = Math.PI / 180;
+  const qmul = (p, q) => [
+    p[0] * q[0] - p[1] * q[1] - p[2] * q[2] - p[3] * q[3],
+    p[0] * q[1] + p[1] * q[0] + p[2] * q[3] - p[3] * q[2],
+    p[0] * q[2] - p[1] * q[3] + p[2] * q[0] + p[3] * q[1],
+    p[0] * q[3] + p[1] * q[2] - p[2] * q[1] + p[3] * q[0],
+  ];
+  const qconj = (q) => [q[0], -q[1], -q[2], -q[3]];
+  const qaxis = (i, deg) => { const q = [Math.cos(deg * RAD / 2), 0, 0, 0]; q[i] = Math.sin(deg * RAD / 2); return q; };
+
+  // deviceorientation (stupne) → kvaternión [w, x, y, z]: otočenie okolo z o alpha, potom x o beta, potom y o gamma (podľa špecifikácie)
+  const orientQuat = (alpha, beta, gamma) => qmul(qmul(qaxis(3, alpha || 0), qaxis(1, beta)), qaxis(2, gamma));
+
+  // jeden krok: základ (kvaternión alebo null), nová poloha q, dt = sekundy od minulého merania →
+  // { base, x, y }: x = náklon doľava/doprava (okolo dlhej osi telefónu), y = dopredu/dozadu (okolo krátkej osi), v stupňoch
+  function gyroTilt(base, q, dt) {
+    if (!base || !(dt <= 1)) return { base: q, x: 0, y: 0 }; // prvé meranie alebo dlhá prestávka (iná karta, návrat na stránku) → rovno
+    if (base[0] * q[0] + base[1] * q[1] + base[2] * q[2] + base[3] * q[3] < 0) q = q.map((v) => -v); // q a −q je tá istá poloha
+    const k = 1 - Math.exp(-dt / GYRO_TAU);
+    let b = base.map((v, i) => v + (q[i] - v) * k);
+    const n = Math.hypot(...b);
+    b = b.map((v) => v / n);
+    let d = qmul(qconj(b), q); // otočenie od základu v osiach telefónu
+    if (d[0] < 0) d = d.map((v) => -v);
+    const s = Math.hypot(d[1], d[2], d[3]);
+    let angle = 2 * Math.atan2(s, d[0]) / RAD;
+    if (angle > GYRO_LEASH) {
+      const f = Math.sin(GYRO_LEASH * RAD / 2) / s;
+      d = [Math.cos(GYRO_LEASH * RAD / 2), d[1] * f, d[2] * f, d[3] * f];
+      b = qmul(q, qconj(d)); // základ tesne za telefónom
+      angle = GYRO_LEASH;
+    }
+    const m = s > 1e-9 ? angle / Math.hypot(d[1], d[2], d[3]) : 0;
+    return { base: b, x: d[2] * m, y: d[1] * m };
+  }
+
   const Cards = {
     RARITY, RARITY_NAME, ODDS, TIERS, PACK, MYTH_ODDS, MISSING_BOOST, TRADE, PRAYER_NAMES, MYTHICAL, MYTHICALS,
     hash, cardId, rarityOf, buildCards, sortCards, rollRarity, openPack,
     readSave, canOpen, addPack, tradeCard, spend, complete, dayNumber, nextDay, playerOfDay, latestCard, prayerOfDay,
+    GYRO_TAU, GYRO_LEASH, orientQuat, gyroTilt,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = Cards;
   else window.Cards = Cards;

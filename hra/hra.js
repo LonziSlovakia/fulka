@@ -297,7 +297,8 @@
   /* ---------- Náklon telefónu (gyroskop) ---------- */
   // na mobile sa karta nakláňa podľa náklonu telefónu, do protismeru (Lonzi 3. 12.); lesk beží sám ako na počítači (trieda gyro, nie tilting).
   // „Rovno“ = poloha, v ktorej telefón držíš: základ sa jej pomaly prispôsobuje (podrží sa naklonený → karta sa za ~2 s vráti). Iba karty, ktoré vidno.
-  const gyro = { on: false, x: 0, y: 0, bx: null, by: null, frame: 0, last: "" };
+  // Výpočet (kvaternióny, bez skokov aj v ľahu) je v cards.js `gyroTilt` (Lonzi 15. 12.: v ľahu karty skákali a pohyb hore-dole ich točil do boku).
+  const gyro = { on: false, x: 0, y: 0, base: null, t: 0, frame: 0, last: "" };
   const GYRO_MAX = 16; // o koľko stupňov treba telefón nakloniť na plný náklon karty
   const GYRO_RY = 15, GYRO_RX = 12; // plný náklon karty (stupne); väčší než myšou 11/9 (Lonzi 10. 12.)
   const clamp1 = (v) => Math.max(-1, Math.min(1, v));
@@ -316,15 +317,16 @@
   }
   function onOrient(e) {
     if (e.beta == null || e.gamma == null) return;
+    const now = performance.now();
+    const r = C.gyroTilt(gyro.base, C.orientQuat(e.alpha, e.beta, e.gamma), (now - gyro.t) / 1000);
+    gyro.base = r.base;
+    gyro.t = now;
     const a = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) % 360;
-    // gamma = doľava/doprava, beta = dopredu/dozadu; pri telefóne na šírku sa vymenia
-    let x = e.gamma, y = e.beta;
-    if (a === 90) { x = e.beta; y = -e.gamma; } else if (a === 270 || a === -90) { x = -e.beta; y = e.gamma; } else if (a === 180) { x = -e.gamma; y = -e.beta; }
-    if (gyro.bx == null || Math.abs(y - gyro.by) > 90) { gyro.bx = x; gyro.by = y; } // prvé meranie alebo preklopenie cez 180°
-    gyro.bx += (x - gyro.bx) * 0.02;
-    gyro.by += (y - gyro.by) * 0.02;
-    gyro.x = x - gyro.bx;
-    gyro.y = y - gyro.by;
+    // r.x = doľava/doprava, r.y = dopredu/dozadu (v osiach telefónu); pri telefóne na šírku sa vymenia
+    let x = r.x, y = r.y;
+    if (a === 90) { x = r.y; y = -r.x; } else if (a === 270 || a === -90) { x = -r.y; y = r.x; } else if (a === 180) { x = -r.x; y = -r.y; }
+    gyro.x = x;
+    gyro.y = y;
     gyro.on = true;
     if (!gyro.frame) gyro.frame = requestAnimationFrame(gyroPaint);
   }
