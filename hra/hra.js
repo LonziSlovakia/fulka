@@ -259,7 +259,8 @@
   /* ---------- Otočenie a náklon karty ---------- */
   // náklon podľa polohy kurzora/prsta; mimo karty (v páse TILT_REACH okolo nej) náklon postupne slabne do nuly
   const TILT_REACH = 0.25; // myš nakláňa kartu už 25 % (šírky/výšky karty) pred jej okrajom (Lonzi 26. 11.)
-  function tiltTo(el, e) {
+  // myš (počítač) iba nakláňa kartu a lesk beží sám (trieda mouse, Lonzi 18. 12.); prst bez gyroskopu ťahá aj lesk (tilting + --hx)
+  function tiltTo(el, e, mouse) {
     const r = el.getBoundingClientRect();
     const rx = (e.clientX - r.left) / r.width;
     const ry = (e.clientY - r.top) / r.height;
@@ -270,11 +271,12 @@
     const y = Math.min(1, Math.max(0, ry));
     el.style.setProperty("--ry", `${((x - 0.5) * 22 * k).toFixed(2)}deg`);
     el.style.setProperty("--rx", `${((0.5 - y) * 18 * k).toFixed(2)}deg`);
+    if (mouse) { el.classList.add("mouse"); return true; }
     el.style.setProperty("--hx", ((0.5 - x) * 60 * k).toFixed(1)); // posun zlatého lesku pri náklone
     el.classList.add("tilting");
     return true;
   }
-  function untilt(el) { el.classList.remove("tilting"); ["--rx", "--ry", "--hx"].forEach((k) => el.style.removeProperty(k)); }
+  function untilt(el) { el.classList.remove("tilting", "mouse"); ["--rx", "--ry", "--hx"].forEach((k) => el.style.removeProperty(k)); }
   const tilted = new Set(); // karty s náklonom (hráč dňa, karta vo vrstve) – myš ich sleduje cez celý dokument
   function tilt(el) {
     tilted.add(el);
@@ -289,7 +291,7 @@
     if (e.pointerType !== "mouse") return;
     tilted.forEach((el) => {
       if (!el.isConnected) { tilted.delete(el); return; }
-      if (!tiltTo(el, e) && el.classList.contains("tilting")) untilt(el);
+      if (!tiltTo(el, e, true) && el.classList.contains("mouse")) untilt(el);
     });
   }, { passive: true });
   document.documentElement.addEventListener("mouseleave", () => tilted.forEach(untilt)); // kurzor odišiel z okna

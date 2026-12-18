@@ -21,8 +21,8 @@ html { scrollbar-gutter: stable; }
 .fc-in { position: absolute; inset: 0; background: linear-gradient(150deg, #6a6a6a, #262626);
   clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
   overflow: hidden; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); } /* overflow: odlesk (::before) inak vytŕča mimo karty a mení šírku stránky */
-.fc.tilt .fc-in, .fc.tilting .fc-in, .fc.gyro .fc-in { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
-.fc.tilting .fc-in, .fc.gyro .fc-in { transition-duration: 0.08s; } /* gyro = náklon telefónom, lesk pritom beží sám */
+.fc.tilt .fc-in, .fc.tilting .fc-in, .fc.mouse .fc-in, .fc.gyro .fc-in { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.fc.tilting .fc-in, .fc.mouse .fc-in, .fc.gyro .fc-in { transition-duration: 0.08s; } /* mouse = myš, gyro = telefón: lesk pritom beží sám */
 .fc.r-rare .fc-in { background: linear-gradient(150deg, #5fe6ee, #006870); }
 .fc.r-epic .fc-in { background: linear-gradient(150deg, #dcb3ff, #5b1cb0); }
 /* Výkon (slabšie mobily): animuje sa iba transform a opacity – to robí grafický čip bez prekresľovania.
