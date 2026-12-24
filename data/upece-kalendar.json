@@ -11,5 +11,6 @@
 {"t":"Silvester UPeCe","s":"2026-12-30","e":"2027-01-02","c":"Akcie UPeCe","u":"https://www.upcba.sk/podujatie/silvester-upece/"},
 {"t":"Sv. omša","s":"2027-01-01T10:00","e":"2027-01-01T11:00","p":"Veľká sála","c":"Sv. omše","u":"https://www.upcba.sk/podujatie/sv-omsa-8/"},
 {"t":"Sv. omša","s":"2027-01-06T10:00","e":"2027-01-06T11:00","p":"Veľká sála","c":"Sv. omše","u":"https://www.upcba.sk/podujatie/sv-omsa-10/"},
-{"t":"Sv. omša","s":"2027-01-06T22:00","e":"2027-01-06T23:00","p":"Kaplnka","c":"Sv. omše","u":"https://www.upcba.sk/podujatie/sv-omsa-11/"}
+{"t":"Sv. omša","s":"2027-01-06T22:00","e":"2027-01-06T23:00","p":"Kaplnka","c":"Sv. omše","u":"https://www.upcba.sk/podujatie/sv-omsa-11/"},
+{"t":"Sieversov seminár","s":"2027-01-18T19:00","c":"Duchovné akcie","u":"https://www.upcba.sk/podujatie/sieversov-seminar-2/","r":{"f":"WEEKLY","i":2,"d":["MO"],"u":"2027-02-16"}}
 ]}
